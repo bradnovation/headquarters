@@ -117,20 +117,4 @@ firings); DECISIONS.md R-313 items (b) wake cadence and (c) record format;
 the mission STATE convention (`missions/<slug>/STATE.md`, `skill:mission-lifecycle`)
 for where run ids and RESUME/OWED lines live.
 
-**Known limitation — `depin()`'s pin-artifact correction.** `window_boundary.py`
-walks a gap between two window anchors and, when nothing else happened in a
-window's first minute, has to tell "this anchor is really the pinned CHECK
-cron firing at boundary+1" apart from "this anchor is an ordinary organic
-request that happened to land close to a 5h multiple." An audit, observed on
-one operator's machine against that operator's own real window history, found
-that a meaningful share of organic gaps land within `PIN_TOLERANCE` (20s) of
-an exact 5h multiple by pure coincidence — gap magnitude alone is not a narrow
-signal. `depin()` now also requires that the anchor's minute-of-hour has shown
-that same near-multiple signature at least once earlier in the chain (a real
-pinned cron repeats at the same minute every transition; a coincidence
-doesn't) — zero false corrections in that audit, but it means the *first*
-transition of a new pin cadence is left uncorrected (window end computed ~1
-minute late, safe direction only: it delays that one CHECK, it never arms
-early). Treat any single-transition confidence read right after arming with
-that in mind, and re-run the audit (`window_boundary.py`'s docstring has the
-method) if the account's usage pattern changes materially.
+**How the boundary is computed (corrected 2026-09-19):** the script takes the latest session-limit error in the local transcripts (its `quotaLimits.resetsAt` epoch is the exact boundary) and tiles fixed 5-hour windows forward from it for as long as each block holds at least one local request, main chain or subagent; a fully empty block breaks the chain and the next request re-anchors it. With no limit error in the lookback it falls back to the first request after a 5-hour gap, at LOW confidence. Verified against five known resets, each to the minute.
