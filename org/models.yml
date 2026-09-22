@@ -60,7 +60,12 @@
 #     getting one of these wrong is one more run.
 #
 # Fill these in at onboarding, and re-fill them whenever your own plan access
-# changes:
+# changes or the vendor ships a new model in a tier. Carry the effort with the
+# pin: a newly released model starts at its own default effort, which can be
+# lower than the model it replaced, until your settings give it a row (see
+# examples/settings/README.md, modelSettings).
+#
+# Fill these in:
 
 models:
   reasoning: [REASONING MODEL - fill at onboarding]

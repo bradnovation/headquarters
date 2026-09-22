@@ -37,6 +37,12 @@ with no entry here falls back to the top-level `effortLevel` above it, so you
 do not need a row for every model you might ever use, only the ones you want
 to hold at a level different from the default.
 
+Add a row the day you re-pin a tier to a newly released model. A model with
+no row runs at its own vendor default, which can be lower than the model it
+replaced (Opus 5.5 ships at `medium` where Opus 5 shipped at `high`), and a
+per-model level you saved for the old model does not carry over to the new
+one. The block above pins `claude-opus-5-5` for exactly that reason.
+
 **A note on `maxEffortLevel`, not shipped here.** If you want a hard ceiling
 a session cannot exceed even from `/effort` or a subagent's own frontmatter,
 add `maxEffortLevel` next to a model's `effortLevel` in its `modelSettings`

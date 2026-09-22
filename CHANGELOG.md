@@ -7,6 +7,18 @@ itself, in Keep a Changelog form, newest release first.*
 
 ---
 
+## [Unreleased]
+
+### Changed
+
+- `examples/settings/settings.json`: the worked `modelSettings` block pins
+  `claude-opus-5-5` (the current Opus, released 2026-09-22) in place of
+  `claude-opus-5`. A newly released model runs at its own vendor default
+  effort until it has a row (Opus 5.5 ships at `medium` where Opus 5 shipped
+  at `high`), and a saved level for the old model does not carry over.
+  `examples/settings/README.md` and the re-fill note in `org/models.yml` now
+  say so.
+
 ## [0.3.0] - 2026-09-16
 
 ### Added
