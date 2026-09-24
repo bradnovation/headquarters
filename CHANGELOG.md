@@ -7,7 +7,7 @@ itself, in Keep a Changelog form, newest release first.*
 
 ---
 
-## [Unreleased]
+## [0.3.1] - 2026-09-24
 
 ### Changed
 
