@@ -19,6 +19,22 @@ itself, in Keep a Changelog form, newest release first.*
   `examples/settings/README.md` and the re-fill note in `org/models.yml` now
   say so.
 
+### Fixed
+
+- `fleet-brief` (§2 anti-injection rail) and `resume-guard` (§2a): the
+  mechanism behind the "relayed user request" loss was misdescribed. The
+  Workflow harness does not inject messages into a running fleet. At the
+  moment the seat calls Workflow it hands every agent of that run the latest
+  message the operator typed in that turn, fixed for the whole run; nothing
+  typed afterwards reaches it, a resume is a fresh capture, and peer-session
+  messages are never relayed. The old advice (do not type while a fleet is
+  running) guarded the wrong end and cost the operator the console for the
+  length of every fleet. It is replaced by a launch guard, rule (c): launch
+  only when the latest message the operator typed in the launching turn is
+  that fleet's go, or the turn carries no typed message; the launch reply
+  says "fleet launched, talk freely" and names the paths held until it lands.
+  Re-measured across every Workflow run on one operator's machine.
+
 ## [0.3.0] - 2026-09-16
 
 ### Added
