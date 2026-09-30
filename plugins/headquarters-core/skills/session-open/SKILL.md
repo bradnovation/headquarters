@@ -83,6 +83,11 @@ so rather than silently omitting it.
 
 Arm the resume guard: skill:resume-guard (one-shot cron at the next window boundary).
 
+Satellite repositories report by pull, not push. Read each satellite's `LOG.md`
+by plain file read, here and again at close, and file every line newer than the
+last one named in the mission's STATE, instead of receiving a message per LOG
+line.
+
 ## 7. Step five - locate a live thread
 
 If the handoff entry, the rulings, or the blocked board name an open mission or
