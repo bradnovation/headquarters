@@ -1,4 +1,4 @@
-# scripts/ - check-invariants.sh, usage-meter-tally.py, doctrine-diff.sh, token-audit/
+# scripts/ - check-invariants.sh, usage-meter-tally.py, doctrine-diff.sh, token-audit/, model-pin-fixture/
 <!-- file-class: DOCTRINE -->
 
 *This directory holds mechanical tooling that supports the constitution
@@ -137,11 +137,12 @@ output token count, since a streamed or resumed session can otherwise
 persist the same response more than once.
 
 Totals are grouped into week windows on a configurable boundary, then
-broken out by model family and by lane - the main keyboard versus
+broken out by model and by lane - the main keyboard versus
 subagents, decided purely from whether a transcript's own path contains
-`/subagents/`. Every period is priced against a list-price table so two
-weeks, or two lanes, compare on one consistent scale even when the mix of
-models between them changed.
+`/subagents/`. Every period is priced against the list-price table in
+`scripts/token-audit/prices.py`, the one price table this repository keeps,
+so two weeks, or two lanes, compare on one consistent scale even when the
+mix of models between them changed.
 
 Run it when the meter reading and the amount of actual work done seem to
 disagree with each other. Read the ratios between periods and between
@@ -156,9 +157,10 @@ python3 scripts/usage-meter-tally.py
 ```
 
 No arguments and no configuration file. The constants block at the top of
-the script (timezone, week boundary weekday and hour, the price table, and
-the long-context threshold) is the whole configuration surface; edit those
-constants directly if your own setup differs from the defaults.
+the script (transcripts root, timezone, week boundary weekday and hour) and
+the price table in `scripts/token-audit/prices.py` are the whole
+configuration surface; edit them directly if your own setup differs from the
+defaults.
 
 ## What it never does
 
@@ -246,3 +248,32 @@ p50/p90, cache write vs cache read, re-warm events - mean.
   against the list-rate table in `prices.py` (or your own override file),
   for comparing two runs on one scale - never a claim about what a provider
   actually charged.
+
+---
+
+# model-pin-fixture/
+
+## What it does
+
+`model-pin-fixture/` is the instrument `org/models.yml`'s re-pinning
+procedure calls for. It holds three synthetic tasks with script-graded
+answers and keys that stay out of the workers' reach, and it runs them once
+for each pairing of a model and an effort you name (an "arm"). It answers
+three questions before a pin moves: what the
+candidate model scores on work of this shape, which model each arm actually
+answered with, and what one arm cost against another.
+`model-pin-fixture/README.md` says how to prove the keys, launch a run,
+score it, and read the result.
+
+## What it never does
+
+- It never launches anything on its own. `hard.py`, `score.py` and
+  `usage.py` are read-only apart from the task files `hard.py --build`
+  writes; the launcher script spends tokens only when you run it, after the
+  projection your own spend gate asks for.
+- It never ranks two models on judgment. Its tasks are fully specified and
+  script-scored, so it catches a pin that drops work of this shape and it
+  reads cost; it says nothing about design, counsel, or work with no key.
+- It never states a price of its own. Its usage reader prices from
+  `scripts/token-audit/prices.py`, the same table every other script here
+  uses.

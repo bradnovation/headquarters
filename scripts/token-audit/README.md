@@ -22,7 +22,7 @@ derived label. Run `<script>.py --help` for the exact default and every flag.
   sections: per-model totals again alongside turn counts, a main-chain vs
   subagent-chain split per project, and counts of main-chain turns above two
   effective-context thresholds.
-- **`permodel.py`** - the same turns, sorted into a model family and a chain
+- **`permodel.py`** - the same turns, sorted into a price-table row and a chain
   (main vs subagent), then priced against the table in `prices.py` (or your
   own override file - see below) to give one API-equivalent dollar total,
   broken into input, cache-write, cache-read, and output.
@@ -96,14 +96,15 @@ drift's rough size as noise.
   number of turns are dragging a huge amount of context along, which a
   single average would hide.
 - **Cache write** (`cache_creation_input_tokens`) is a fresh write into the
-  prompt cache - normally priced above the base input rate (`prices.py`
-  defaults to 2x, a common list rate for a 1-hour TTL) because the provider
+  prompt cache - priced above the base input rate (`prices.py` prices a
+  write at 2x for the 1-hour lifetime and 1.25x for the 5-minute one,
+  whichever the record states) because the provider
   also has to serve it back out again later. A high cache-write count
   relative to cache-read means the cache keeps getting rebuilt instead of
   reused.
 - **Cache read** (`cache_read_input_tokens`) is a cache hit - context served
   from what was already warm. It's priced well under the base input rate
-  (`prices.py` defaults to 0.1x, or 0.025x for one fast model family) because
+  (`prices.py` defaults to 0.1x, lower on the builds that list a lower one) because
   serving a hit is cheap. A high cache-read share relative to cache-write is
   the healthy shape: pay once to warm it, then read it cheaply many times.
 - **Re-warm event** (`rewarm.py`) is one turn crossing the 40,000-token
@@ -122,30 +123,49 @@ drift's rough size as noise.
 
 ## Price table and overrides
 
-`prices.py` holds `model_bucket()` (which sorts a model name into a family
-by substring match) and the default price table (`DEFAULT_PRICE_TABLE` and
-the `OTHER_PRICE` fallback for anything `model_bucket()` doesn't recognize).
-Only `permodel.py` uses pricing.
+`prices.py` holds the one price table this repository keeps
+(`DEFAULT_PRICE_TABLE`, and the `OTHER_PRICE` fallback for a model name that
+matches none of its rows) and `price_key()`, which picks the row a model
+name prices at: the longest key the name contains. A family row (`opus`)
+prices every build of that family that has no row of its own; a build row
+(`opus-5-5`) prices one release whose list rate differs from its family's.
+`model_bucket()` is the display grouping by family and prices nothing.
+`permodel.py`, `scripts/usage-meter-tally.py` and
+`scripts/model-pin-fixture/usage.py` all price from this file; run
+`python3 scripts/token-audit/prices.py` to print the table and its
+self-check.
 
 To use your own rates instead of editing `prices.py`, pass `permodel.py
---prices path/to/your-rates.json`. The file is a JSON object keyed by family
-name, each value a dict overriding any subset of `input`, `output`,
-`cache_write_multiplier`, and `cache_read_multiplier` (US dollars per
-million tokens for the first two; multipliers on the input rate for the
-other two). A family you don't mention keeps its default; the key `"other"`
-overrides the fallback the same way. For example, to reprice just `opus`
-and leave everything else at the default:
+--prices path/to/your-rates.json`. The file is a JSON object keyed by row
+name (a family or a build), each value a dict overriding any subset of
+`input`, `output`, `cache_write_multiplier`, `cache_write_5m_multiplier`, and
+`cache_read_multiplier` (US dollars per million tokens for the first two;
+multipliers on the input rate for the rest). A row you don't mention keeps
+its default; a row name the table doesn't have yet is added; the key `"other"`
+overrides the fallback the same way. For example, to reprice the one build
+row `opus-5-5` and leave everything else at the default (the figures are
+made up to show the shape, not anyone's rate):
 
 ```json
 {
-  "opus": { "input": 15.0, "output": 75.0 }
+  "opus-5-5": { "input": 4.5, "output": 22.5 }
 }
 ```
 
+Two things an override does not do. It reaches only the row it names: new
+figures on the family row `opus` leave a build with a row of its own
+(`opus-5-5`) priced exactly as before, because a model prices at the
+longest key its name contains. And `--prices` is a flag of `permodel.py`
+alone: `scripts/usage-meter-tally.py` and
+`scripts/model-pin-fixture/usage.py` have no such flag and always read the
+default table. Rates that all three should share go into `prices.py`
+itself.
+
 ## Known limits
 
+- **One reply, several lines.** A transcript records a reply once per content block, each line repeating the message id with the output count as it stood when that block was written. `token_audit.py` and `permodel.py` count such a reply once and keep the largest output count. Before 0.3.2 they kept the first line, which understated output, so an output total saved from an older run will read lower than the same window does today. Take a fresh baseline before comparing output across that change.
 - `permodel.py` divides its per-day figure by the real length of the `--since/--until` window, not a fixed 21 days, so that one number will not match an older fixed-window run even when every total does.
-- `prices.py` buckets any model whose id contains `fable` into the top tier (the original per-model script matched `fable-5-1` exactly); widen or narrow the substring in `model_bucket()` if a future top-tier model should price differently.
+- `prices.py` prices a model at the longest table key its name contains, so a release with a rate of its own needs a build row of its own. Until it has one it prices at its family row, which may be the wrong rate, and every ratio read off the output moves with it. Check the table against the vendor's list on every release.
 
 - **Live drift.** A baseline and a comparison run against a still-being-
   written transcript set will never match to the exact token if anything
@@ -161,8 +181,7 @@ and leave everything else at the default:
   `HANDOFF,DECISIONS.md,TASKS.md,SPEND.md,SESSION_LOG,VENTURES.md`);
   anything else, including a marker you use in your own setup that isn't in
   that list, falls into `bash:other` until you add it with `--markers`.
-- **`model_bucket()`'s family list is fixed at four names plus `other`.** A
-  model your transcripts call something `model_bucket()` doesn't match
-  (see `prices.py`) is priced at the `other` fallback and printed as a
-  warning by `permodel.py`; it is never silently mispriced as a family it
-  isn't.
+- **The table's rows are fixed until you add one.** A model whose name
+  contains none of the table's keys is priced at the `other` fallback and
+  printed as a warning by `permodel.py`; it is never silently mispriced as a
+  model it isn't.

@@ -13,19 +13,29 @@
 # mistake to fix than a hard-coded model name scattered across many files.
 
 # -----------------------------------------------------------------------------
-# THE WARNING, FIRST, BECAUSE IT IS EASY TO VIOLATE BY ACCIDENT
+# THE PIN IN THE CALL, AND THE FLOOR UNDER IT
 # -----------------------------------------------------------------------------
-# Never set a subagent-model environment override (in this harness,
+# A pin in this file does nothing by itself. It takes effect only where an
+# agent call, or an agent definition's own frontmatter, names the model. A
+# call that names none runs on whatever the harness falls back to, and the
+# last fallback is the model sitting at the keyboard: the work proceeds,
+# nothing errors, and no log line records that a tier nobody chose did it.
+#
+# A subagent-model environment default (in this harness,
 # CLAUDE_CODE_SUBAGENT_MODEL; check your own harness's equivalent if you are
-# not running this on the same tooling) anywhere - not in your shell profile,
-# not in CI, not in a launch script. Set one and every pin in this file
-# quietly stops mattering: each subagent your fan-outs bring up runs on the
-# override's model instead, the work proceeds as though nothing were wrong,
-# nothing errors, and no log line anywhere records the substitution.
-# This is true regardless of who is running this repository or what their
-# setup looks like; it is a property of how the override works, not a warning
-# specific to one person's habits. If a fan-out ever behaves as though this
-# file does not exist, check your environment before you doubt the file.
+# not running this on the same tooling) is the floor under that gap. A model
+# named in the call or in frontmatter outranks it, so setting it cancels no
+# pin; it decides only what an unpinned subagent runs on. Set it to your
+# building tier, as examples/settings/ does, and a forgotten pin lands on the
+# workhorse instead of on the keyboard's model.
+#
+# Two cautions. The floor is a net, not the pin: a duty this file sends to
+# the reasoning tier still has to say so in its call, or it runs on the floor
+# and nobody is told. And releases of this file up to 0.3.1 said the variable
+# overrides every pin. On the harness this was written against it does not.
+# Trust neither sentence: look. The model-pin fixture's usage reader prints
+# the model each agent actually answered with
+# (scripts/model-pin-fixture/README.md).
 
 # -----------------------------------------------------------------------------
 # THE THREE TIERS
@@ -137,10 +147,14 @@ models:
 # the duty is judgment-heavy by its nature - chairing, planning, legal-shaped
 # drafting - with the reason stated in the comment beside it, never reached
 # for out of habit and never reached for just because a building-tier attempt
-# felt slow. The reasoning tier costs roughly five times as much per token, so
-# a fleet of the same shape costs roughly five times as much the moment its
-# roles are pinned up, and a week's meter can go in two days with no change in
-# the amount of work actually done. A duty that starts on building and keeps
+# felt slow. The reasoning tier costs a multiple of the building tier per
+# token. How large depends on the two models you pinned: about two to one at
+# one vendor's list rates on the day this line was written, and as high as
+# five to one on earlier models. Work it out from your own two rows in
+# scripts/token-audit/prices.py, not from memory. A fleet of the same shape
+# costs that multiple more the moment its roles are pinned up, and a week's
+# meter runs out early with no change in the amount of work actually done.
+# A duty that starts on building and keeps
 # failing its own verification bar is a finding for the owning seat's charter
 # to address, not a standing excuse to move the duty to reasoning by default.
 #
@@ -207,11 +221,18 @@ duties:
 # -----------------------------------------------------------------------------
 # RE-PINNING, WHEN A MODEL CHANGES OR YOUR ACCESS DOES
 # -----------------------------------------------------------------------------
-# 1. Edit the pin above.
-# 2. Run one fixture mission end to end on the new pin before trusting it for
-#    real work.
-# 3. Diff its output against a prior run on the old pin, looking specifically
-#    for drift in judgment-tier output - a building-tier drift is usually
-#    obvious; a reasoning-tier drift is the one worth checking by hand.
-# 4. Commit the change, in this repository only, with whatever authorship
+# 1. Run the model-pin fixture (scripts/model-pin-fixture/README.md): the
+#    candidate model beside the model it would replace, each at the effort you
+#    mean to pin, with one cheap model in the same run as the floor control.
+# 2. Read three things off the run. The scores against the keys. The model
+#    each arm actually answered with, which is the proof the arms differed.
+#    The cost of one arm against another, stated as a range between its two
+#    bounds and never as a single figure.
+# 3. The fixture scores scripted, fully specified work. For a reasoning pin,
+#    also set one real piece of judgment work from the old pin beside the same
+#    piece from the new one and read them yourself: a building-tier drift is
+#    usually obvious; a reasoning-tier drift is the one worth checking by hand.
+# 4. Edit the pin above, and give the new model its effort row in your
+#    settings in the same sitting (see the re-fill note above the pins).
+# 5. Commit the change, in this repository only, with whatever authorship
 #    record your own session discipline uses.

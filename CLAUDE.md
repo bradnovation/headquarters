@@ -70,8 +70,8 @@ G1/G2/G5 loosen by amendment; G3/G4 don't.
 
 **No daemons.** Nothing idles in the background (sole scheduled exception:
 `skill:heartbeat`, resumption-only); no interactive-only or premium-tier
-model ever runs unattended. Never set a global environment override for the
-sub-agent model - it wins silently over `org/models.yml`, unrecorded.
+model ever runs unattended. Every fan-out agent names its model in the call;
+an environment default for sub-agents is only the floor under a missed pin.
 
 ## APPROVAL DOCTRINE, IN BRIEF
 

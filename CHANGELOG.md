@@ -7,6 +7,69 @@ itself, in Keep a Changelog form, newest release first.*
 
 ---
 
+## [0.3.2] - 2026-10-01
+
+### Added
+
+- `scripts/model-pin-fixture/`: the instrument the re-pinning procedure in
+  `org/models.yml` calls for. Three synthetic tasks: an offer paper to check
+  against written terms plus a change note issued afterwards, twenty-four
+  work items to schedule into waves, and a log of 991 entries whose end
+  state has to be reported. A script grades every answer from a key file no
+  worker opens, and its controls can fail: the keys score 100, a
+  careless answer set scores 60 or under, an empty arm reads MISSING. The keys
+  are computed from data except one half of the first task's, the list of
+  sentences that contradict the terms, which is authored and was checked by
+  reading; the fixture's README says which is which. A usage
+  reader prints the model each arm actually answered with and what it cost.
+- `scripts/token-audit/prices.py`: build rows beside the family rows, so a
+  release priced apart from its family (`opus-5-5`, `fable-5-1`) carries its
+  own rate; cache writes priced by the lifetime each record states; a
+  self-check (`python3 scripts/token-audit/prices.py`).
+
+### Changed
+
+- `org/models.yml`, RE-PINNING: the procedure now names the fixture, asks for
+  a floor control in every run, and asks for the cost between two arms as a
+  range between its bounds, never a single figure.
+- `scripts/usage-meter-tally.py` and `scripts/token-audit/permodel.py` price
+  from `scripts/token-audit/prices.py`, now the only price table here. The tally's own
+  table and its long-context tier are gone.
+
+### Fixed
+
+- The sub-agent override rule was wrong. `org/models.yml`, `CLAUDE.md`,
+  `doctrine/CONSTITUTION-CORE.md` and `init-tiers-and-caps` said never to set
+  an environment default for the sub-agent model because it silently beats
+  every pin. On the harness this is written against, a model named in the
+  call or in an agent's frontmatter outranks that variable, which is what
+  `examples/settings/README.md` already said while shipping the variable
+  set. The rule is restated as what it protects: every fan-out agent names
+  its model in the call, and the environment default is the floor under a
+  missed pin, set to the building tier.
+- "The reasoning tier costs roughly five times as much per token"
+  (`org/models.yml`, `ops/FLEET_CRAFT.md`, `fleet-sizing`) came from a price
+  table a generation out of date. The multiple depends on the two models
+  pinned, about two to one at one vendor's list rates on the release date;
+  the three passages now say to read it off the price table.
+- `scripts/usage-meter-tally.py` kept one rate per model family, taken from
+  list prices that had since been cut, and overstated the reasoning family against the building family by
+  about a factor of two. Ratios read off its output before this release
+  carry that error.
+- `scripts/token-audit/prices.py` priced every build of a family at one
+  rate. The current reasoning-tier release lists below its family row on
+  input, output and cache reads, and was overstated.
+- `scripts/token-audit/permodel.py` and `scripts/token-audit/token_audit.py`
+  understated output tokens. The harness writes one transcript line for each
+  content block of a reply, every line repeating the message id with the
+  output count as it stood, and both scripts kept the first line. Both now keep the largest count per message,
+  as `scripts/usage-meter-tally.py` already did. An output total from an
+  older run is lower than the same window read today; input and cache
+  figures are unchanged. `permodel.py` also dropped every reply without a
+  message id after the first in a session; it now counts each one.
+- `docs/CUTOVER-0.3.md` still described the sub-agent rule as a bar on any
+  global override. Its map row now carries the rule as restated above.
+
 ## [0.3.1] - 2026-09-24
 
 ### Changed

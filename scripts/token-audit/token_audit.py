@@ -56,7 +56,7 @@ def build_turns(projects_dir, since_dt, until_dt, projects_filter):
     global_max_ts = None
 
     turns = []
-    seen_keys = set()
+    seen_keys = {}           # (session, message id) -> the turn already counted for it
 
     for dirname in project_dirs:
         proj_path = os.path.join(projects_dir, dirname)
@@ -104,10 +104,14 @@ def build_turns(projects_dir, since_dt, until_dt, projects_filter):
                     mid = msg.get("id")
                     key = (session_id, mid)
                     if mid is not None and key in seen_keys:
+                        # A later line of a turn already counted. The output
+                        # count grows from line to line, so the turn keeps
+                        # the largest one it has seen.
                         duplicate_blocks += 1
+                        later = int(usage.get("output_tokens") or 0)
+                        if later > seen_keys[key]["output"]:
+                            seen_keys[key]["output"] = later
                         continue
-                    if mid is not None:
-                        seen_keys.add(key)
 
                     it = int(usage.get("input_tokens") or 0)
                     cc = int(usage.get("cache_creation_input_tokens") or 0)
@@ -129,6 +133,8 @@ def build_turns(projects_dir, since_dt, until_dt, projects_filter):
                         "main_file": is_main_file,
                         "file": fpath,
                     })
+                    if mid is not None:
+                        seen_keys[key] = turns[-1]
 
     turns.sort(key=lambda t: t["ts"])
 

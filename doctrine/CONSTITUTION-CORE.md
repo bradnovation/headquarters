@@ -397,10 +397,13 @@ configurable:
   fan-outs and scheduled work. This system assumes nothing above the ordinary
   reasoning tier and works fully without a premium seat; anyone who has one uses it
   at the keyboard, not in a fleet.
-- **Never set a global environment override for the sub-agent model.** An override
-  supplied that way wins silently over `org/models.yml`, and nothing in the run's own
-  output records that it did. What follows looks like perfectly ordinary work while it
-  reasons, and bills, at a tier nobody chose.
+- **Every fan-out agent names its model in the call.** A pin in `org/models.yml`
+  takes effect only where the call, or the agent's own definition, states it. An agent
+  that names none runs on the harness's fallback, and nothing in the run's own output
+  records which model that was: what follows looks like perfectly ordinary work while it
+  reasons, and bills, at a tier nobody chose. An environment default for the sub-agent
+  model is the floor under that gap, not an override of the pins. Set it to the building
+  tier, never above it, and never count on it in place of the pin.
 
 ---
 

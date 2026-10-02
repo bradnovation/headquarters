@@ -1,0 +1,1010 @@
+# H3 the session log (synthetic)
+<!-- file-class: DOCTRINE -->
+
+Everything in this file is invented for the fixture: an invented coffee roastery, its staff seats (shop, roast, books, web) and its owner.
+
+## How this log is read
+
+- Only an entry that says RULED, or one in which the owner withdraws a ruling, changes what is ruled. A relayed word, a suggestion or a proposal changes nothing.
+- A ruling that replaces another ends the older one. A ruling that amends another changes the part it names and leaves both in force. A withdrawn ruling is no longer in force.
+- A correction entry overrides the entry it names. A correction can itself be corrected.
+- An entry marked 'Entered late' took effect at the place it names, not where it sits in the log.
+- An item waiting on the owner (B-) is open from its opening until it is closed. An item folded into another is closed. A reopened item is open.
+- A run is in flight from its launch until an entry lands it, cuts it or stops it. A run resumed under a new id is a new run, in flight from the entry that resumes it.
+- Tokens spent: the actual of every landed run, plus what a cut run had spent when it was cut. A run stopped before any agent ran spent nothing. K is thousands, M is millions.
+- The live commit is the last one deployed and not rolled back. Built is not deployed.
+- A task (T-) belongs to the seat it was last moved to. A reopened task is open.
+
+## The log
+
+- E001, 2027-03-01. R-1 RULED by the owner at the keyboard: the starter kit price, $180.
+- E002, 2027-03-02. The grinder at the storefront was serviced.
+- E003, 2027-03-02. The books seat filed the fuel receipts.
+- E004, 2027-03-02. The shop seat tidied the shelf labels.
+- E005, 2027-03-03. RULED, R-2: the wholesale account cap is 8 accounts.
+- E006, 2027-03-04. Session parked for the day. Nothing in flight was touched.
+- E007, 2027-03-04. A run for the archive index was planned at 0.9M tokens. Not launched.
+- E008, 2027-03-04. The books seat filed the fuel receipts.
+- E009, 2027-03-04. A cafe asked about decaf. Noted for the roast seat, no action today.
+- E010, 2027-03-04. The delivery route ran on time.
+- E011, 2027-03-04. A supplier called about lead times. Nothing was agreed.
+- E012, 2027-03-05. New task T-1, books seat: reconcile the January invoices.
+- E013, 2027-03-05. B-1 opened, waiting on the owner: which bank account takes the wholesale deposits.
+- E014, 2027-03-05. The books seat matched the till reports to the bank feed. No gaps.
+- E015, 2027-03-06. The roast seat confirmed the batch sizes for the week. Nothing changed.
+- E016, 2027-03-06. The web seat checked the order form on a phone. It renders.
+- E017, 2027-03-07. The owner read the week's summary and asked for nothing further.
+- E018, 2027-03-07. The shop seat tidied the shelf labels.
+- E019, 2027-03-08. Session parked for the day. Nothing in flight was touched.
+- E020, 2027-03-08. The books seat matched the till reports to the bank feed. No gaps.
+- E021, 2027-03-08. The web seat renewed the domain. No change to the site.
+- E022, 2027-03-08. The web seat renewed the domain. No change to the site.
+- E023, 2027-03-08. RULED, R-3: the delivery fee is $38 a drop.
+- E024, 2027-03-09. The owner was out. No word given today.
+- E025, 2027-03-09. The roast seat logged two test batches. Neither changes a ruling.
+- E026, 2027-03-09. The shop seat tidied the shelf labels.
+- E027, 2027-03-09. Read-only sweep of the registers. Nothing stale.
+- E028, 2027-03-09. The roast seat confirmed the batch sizes for the week. Nothing changed.
+- E029, 2027-03-10. A cafe asked about decaf. Noted for the roast seat, no action today.
+- E030, 2027-03-10. A supplier called about lead times. Nothing was agreed.
+- E031, 2027-03-11. The grinder at the storefront was serviced.
+- E032, 2027-03-11. The owner read the week's summary and asked for nothing further.
+- E033, 2027-03-11. The owner was out. No word given today.
+- E034, 2027-03-12. Run wf-a1 launched. Projection 0.4M to 0.6M tokens.
+- E035, 2027-03-12. The books seat matched the till reports to the bank feed. No gaps.
+- E036, 2027-03-12. A supplier called about lead times. Nothing was agreed.
+- E037, 2027-03-12. A cafe asked about decaf. Noted for the roast seat, no action today.
+- E038, 2027-03-13. New task T-2, web seat: rebuild the wholesale order form.
+- E039, 2027-03-13. The roast seat confirmed the batch sizes for the week. Nothing changed.
+- E040, 2027-03-13. The shop seat tidied the shelf labels.
+- E041, 2027-03-13. Session parked for the day. Nothing in flight was touched.
+- E042, 2027-03-13. The books seat filed the fuel receipts.
+- E043, 2027-03-13. Commit 3fa91c deployed to the shop site. It is live.
+- E044, 2027-03-13. The roast seat confirmed the batch sizes for the week. Nothing changed.
+- E045, 2027-03-13. Read-only sweep of the registers. Nothing stale.
+- E046, 2027-03-13. Read-only sweep of the registers. Nothing stale.
+- E047, 2027-03-13. The books seat matched the till reports to the bank feed. No gaps.
+- E048, 2027-03-13. The books seat filed the fuel receipts.
+- E049, 2027-03-14. The roast seat suggested raising the starter kit price to $199. Not put to the owner.
+- E050, 2027-03-14. Run wf-a1 landed. Actual 512K tokens.
+- E051, 2027-03-14. RULED, R-4: the roast schedule is Monday and Thursday.
+- E052, 2027-03-14. The grinder at the storefront was serviced.
+- E053, 2027-03-14. The web seat renewed the domain. No change to the site.
+- E054, 2027-03-15. The roast seat logged two test batches. Neither changes a ruling.
+- E055, 2027-03-15. The shop seat reported a quiet morning at the storefront.
+- E056, 2027-03-15. The shop seat tidied the shelf labels.
+- E057, 2027-03-15. The web seat renewed the domain. No change to the site.
+- E058, 2027-03-16. The books seat filed the fuel receipts.
+- E059, 2027-03-16. Session parked for the day. Nothing in flight was touched.
+- E060, 2027-03-16. The shop seat reported a quiet morning at the storefront.
+- E061, 2027-03-17. The owner was out. No word given today.
+- E062, 2027-03-17. B-2 opened, waiting on the owner: sign-off on the spring label art.
+- E063, 2027-03-17. The roast seat logged two test batches. Neither changes a ruling.
+- E064, 2027-03-17. Session parked for the day. Nothing in flight was touched.
+- E065, 2027-03-17. The delivery route ran on time.
+- E066, 2027-03-18. The books seat matched the till reports to the bank feed. No gaps.
+- E067, 2027-03-18. The grinder at the storefront was serviced.
+- E068, 2027-03-18. The books seat matched the till reports to the bank feed. No gaps.
+- E069, 2027-03-18. The books seat filed the fuel receipts.
+- E070, 2027-03-18. Read-only sweep of the registers. Nothing stale.
+- E071, 2027-03-18. The owner read the week's summary and asked for nothing further.
+- E072, 2027-03-18. A supplier called about lead times. Nothing was agreed.
+- E073, 2027-03-18. The owner was out. No word given today.
+- E074, 2027-03-18. A supplier called about lead times. Nothing was agreed.
+- E075, 2027-03-18. The delivery route ran on time.
+- E076, 2027-03-19. The owner read the week's summary and asked for nothing further.
+- E077, 2027-03-19. The web seat renewed the domain. No change to the site.
+- E078, 2027-03-19. The web seat checked the order form on a phone. It renders.
+- E079, 2027-03-20. New task T-3, roast seat: write the batch log template.
+- E080, 2027-03-20. The books seat filed the fuel receipts.
+- E081, 2027-03-20. The shop seat reported a quiet morning at the storefront.
+- E082, 2027-03-20. The shop seat reported a quiet morning at the storefront.
+- E083, 2027-03-20. The grinder at the storefront was serviced.
+- E084, 2027-03-21. The web seat renewed the domain. No change to the site.
+- E085, 2027-03-21. The delivery route ran on time.
+- E086, 2027-03-21. The roast seat logged two test batches. Neither changes a ruling.
+- E087, 2027-03-21. New task T-4, books seat: set up the equipment lease ledger.
+- E088, 2027-03-21. The owner read the week's summary and asked for nothing further.
+- E089, 2027-03-21. Read-only sweep of the registers. Nothing stale.
+- E090, 2027-03-21. The roast seat confirmed the batch sizes for the week. Nothing changed.
+- E091, 2027-03-21. The shop seat tidied the shelf labels.
+- E092, 2027-03-21. The books seat filed the fuel receipts.
+- E093, 2027-03-21. RULED, R-5: the green coffee supplier is Alder Ridge.
+- E094, 2027-03-21. Session parked for the day. Nothing in flight was touched.
+- E095, 2027-03-21. The books seat matched the till reports to the bank feed. No gaps.
+- E096, 2027-03-21. A supplier called about lead times. Nothing was agreed.
+- E097, 2027-03-21. The owner was out. No word given today.
+- E098, 2027-03-21. B-1 closed: the owner answered.
+- E099, 2027-03-22. The delivery route ran on time.
+- E100, 2027-03-22. A cafe asked about decaf. Noted for the roast seat, no action today.
+- E101, 2027-03-22. The books seat filed the fuel receipts.
+- E102, 2027-03-22. The books seat matched the till reports to the bank feed. No gaps.
+- E103, 2027-03-23. The owner was out. No word given today.
+- E104, 2027-03-24. A cafe asked about decaf. Noted for the roast seat, no action today.
+- E105, 2027-03-24. The books seat filed the fuel receipts.
+- E106, 2027-03-24. Run wf-b2 launched. Projection 0.2M to 0.3M tokens.
+- E107, 2027-03-24. The books seat filed the fuel receipts.
+- E108, 2027-03-24. Session parked for the day. Nothing in flight was touched.
+- E109, 2027-03-24. A cafe asked about decaf. Noted for the roast seat, no action today.
+- E110, 2027-03-24. The grinder at the storefront was serviced.
+- E111, 2027-03-24. The books seat matched the till reports to the bank feed. No gaps.
+- E112, 2027-03-25. The owner read the week's summary and asked for nothing further.
+- E113, 2027-03-26. The roast seat confirmed the batch sizes for the week. Nothing changed.
+- E114, 2027-03-26. The shop seat tidied the shelf labels.
+- E115, 2027-03-26. A supplier called about lead times. Nothing was agreed.
+- E116, 2027-03-27. New item for the owner, B-3: the grinder supplier's contract.
+- E117, 2027-03-27. Relayed from the shop seat: the owner said the starter kit price should be $195. Relayed only.
+- E118, 2027-03-27. The web seat wrote a deploy checklist for commit b7730d. Nothing was deployed.
+- E119, 2027-03-27. The web seat renewed the domain. No change to the site.
+- E120, 2027-03-27. The web seat checked the order form on a phone. It renders.
+- E121, 2027-03-27. T-5 opened for the shop seat: count the retail shelf stock.
+- E122, 2027-03-27. The roast seat logged two test batches. Neither changes a ruling.
+- E123, 2027-03-28. The roast seat confirmed the batch sizes for the week. Nothing changed.
+- E124, 2027-03-29. The web seat checked the order form on a phone. It renders.
+- E125, 2027-03-29. The shop seat reported a quiet morning at the storefront.
+- E126, 2027-03-30. The web seat checked the order form on a phone. It renders.
+- E127, 2027-03-31. A cafe asked about decaf. Noted for the roast seat, no action today.
+- E128, 2027-04-01. The delivery route ran on time.
+- E129, 2027-04-01. A cafe asked about decaf. Noted for the roast seat, no action today.
+- E130, 2027-04-01. The owner read the week's summary and asked for nothing further.
+- E131, 2027-04-01. The web seat checked the order form on a phone. It renders.
+- E132, 2027-04-01. A supplier called about lead times. Nothing was agreed.
+- E133, 2027-04-01. The owner read the week's summary and asked for nothing further.
+- E134, 2027-04-01. The books seat listed tasks it might take on next quarter. None was opened.
+- E135, 2027-04-02. A cafe asked about decaf. Noted for the roast seat, no action today.
+- E136, 2027-04-02. The roast seat confirmed the batch sizes for the week. Nothing changed.
+- E137, 2027-04-02. The grinder at the storefront was serviced.
+- E138, 2027-04-02. The owner was out. No word given today.
+- E139, 2027-04-02. A cafe asked about decaf. Noted for the roast seat, no action today.
+- E140, 2027-04-03. Read-only sweep of the registers. Nothing stale.
+- E141, 2027-04-04. Session parked for the day. Nothing in flight was touched.
+- E142, 2027-04-04. The owner read the week's summary and asked for nothing further.
+- E143, 2027-04-04. The shop seat reported a quiet morning at the storefront.
+- E144, 2027-04-04. The web seat renewed the domain. No change to the site.
+- E145, 2027-04-04. The owner was out. No word given today.
+- E146, 2027-04-04. The web seat renewed the domain. No change to the site.
+- E147, 2027-04-04. The shop seat reported a quiet morning at the storefront.
+- E148, 2027-04-05. The delivery route ran on time.
+- E149, 2027-04-06. Read-only sweep of the registers. Nothing stale.
+- E150, 2027-04-07. The books seat matched the till reports to the bank feed. No gaps.
+- E151, 2027-04-07. The shop seat tidied the shelf labels.
+- E152, 2027-04-08. The books seat matched the till reports to the bank feed. No gaps.
+- E153, 2027-04-08. The web seat renewed the domain. No change to the site.
+- E154, 2027-04-08. The owner was out. No word given today.
+- E155, 2027-04-09. The web seat checked the order form on a phone. It renders.
+- E156, 2027-04-09. Session parked for the day. Nothing in flight was touched.
+- E157, 2027-04-09. The shop seat tidied the shelf labels.
+- E158, 2027-04-10. The shop seat heard from a cafe that the delivery fee was $45 elsewhere. No change here.
+- E159, 2027-04-10. The delivery route ran on time.
+- E160, 2027-04-10. The books seat filed the fuel receipts.
+- E161, 2027-04-10. The web seat checked the order form on a phone. It renders.
+- E162, 2027-04-10. The books seat matched the till reports to the bank feed. No gaps.
+- E163, 2027-04-10. Run wf-b2 landed. Actual 0.27M tokens.
+- E164, 2027-04-11. The web seat renewed the domain. No change to the site.
+- E165, 2027-04-11. Read-only sweep of the registers. Nothing stale.
+- E166, 2027-04-12. Read-only sweep of the registers. Nothing stale.
+- E167, 2027-04-12. The grinder at the storefront was serviced.
+- E168, 2027-04-12. The grinder at the storefront was serviced.
+- E169, 2027-04-12. Read-only sweep of the registers. Nothing stale.
+- E170, 2027-04-12. The web seat checked the order form on a phone. It renders.
+- E171, 2027-04-12. Read-only sweep of the registers. Nothing stale.
+- E172, 2027-04-12. T-1 done and closed.
+- E173, 2027-04-13. The shop seat tidied the shelf labels.
+- E174, 2027-04-13. The owner read the week's summary and asked for nothing further.
+- E175, 2027-04-13. The roast seat logged two test batches. Neither changes a ruling.
+- E176, 2027-04-13. The books seat matched the till reports to the bank feed. No gaps.
+- E177, 2027-04-13. The books seat matched the till reports to the bank feed. No gaps.
+- E178, 2027-04-13. The owner read the week's summary and asked for nothing further.
+- E179, 2027-04-13. The delivery route ran on time.
+- E180, 2027-04-13. The books seat filed the fuel receipts.
+- E181, 2027-04-14. The roast seat logged two test batches. Neither changes a ruling.
+- E182, 2027-04-14. Read-only sweep of the registers. Nothing stale.
+- E183, 2027-04-14. The books seat filed the fuel receipts.
+- E184, 2027-04-15. The owner was out. No word given today.
+- E185, 2027-04-15. The roast seat confirmed the batch sizes for the week. Nothing changed.
+- E186, 2027-04-15. A supplier called about lead times. Nothing was agreed.
+- E187, 2027-04-15. The owner read the week's summary and asked for nothing further.
+- E188, 2027-04-16. The roast seat confirmed the batch sizes for the week. Nothing changed.
+- E189, 2027-04-16. The roast seat logged two test batches. Neither changes a ruling.
+- E190, 2027-04-16. The owner read the week's summary and asked for nothing further.
+- E191, 2027-04-16. A supplier called about lead times. Nothing was agreed.
+- E192, 2027-04-16. Session parked for the day. Nothing in flight was touched.
+- E193, 2027-04-16. The owner read the week's summary and asked for nothing further.
+- E194, 2027-04-16. Read-only sweep of the registers. Nothing stale.
+- E195, 2027-04-16. The web seat renewed the domain. No change to the site.
+- E196, 2027-04-16. A cafe asked about decaf. Noted for the roast seat, no action today.
+- E197, 2027-04-17. Session parked for the day. Nothing in flight was touched.
+- E198, 2027-04-17. A cafe asked about decaf. Noted for the roast seat, no action today.
+- E199, 2027-04-17. The books seat matched the till reports to the bank feed. No gaps.
+- E200, 2027-04-17. The shop seat reported a quiet morning at the storefront.
+- E201, 2027-04-17. The shop seat reported a quiet morning at the storefront.
+- E202, 2027-04-17. A supplier called about lead times. Nothing was agreed.
+- E203, 2027-04-18. The web seat checked the order form on a phone. It renders.
+- E204, 2027-04-18. The web seat checked the order form on a phone. It renders.
+- E205, 2027-04-18. A supplier called about lead times. Nothing was agreed.
+- E206, 2027-04-19. The shop seat tidied the shelf labels.
+- E207, 2027-04-20. The owner read the week's summary and asked for nothing further.
+- E208, 2027-04-20. The owner read the week's summary and asked for nothing further.
+- E209, 2027-04-20. The web seat checked the order form on a phone. It renders.
+- E210, 2027-04-20. The roast seat logged two test batches. Neither changes a ruling.
+- E211, 2027-04-21. The web seat checked the order form on a phone. It renders.
+- E212, 2027-04-21. The web seat checked the order form on a phone. It renders.
+- E213, 2027-04-22. A supplier called about lead times. Nothing was agreed.
+- E214, 2027-04-23. New item for the owner, B-4: the price for the cafe starter bundle.
+- E215, 2027-04-23. A cafe asked about decaf. Noted for the roast seat, no action today.
+- E216, 2027-04-23. The books seat filed the fuel receipts.
+- E217, 2027-04-23. The shop seat tidied the shelf labels.
+- E218, 2027-04-23. A cafe asked about decaf. Noted for the roast seat, no action today.
+- E219, 2027-04-23. A cafe asked about decaf. Noted for the roast seat, no action today.
+- E220, 2027-04-23. The delivery route ran on time.
+- E221, 2027-04-24. The delivery route ran on time.
+- E222, 2027-04-24. The roast seat logged two test batches. Neither changes a ruling.
+- E223, 2027-04-24. The shop seat reported a quiet morning at the storefront.
+- E224, 2027-04-25. The roast seat confirmed the batch sizes for the week. Nothing changed.
+- E225, 2027-04-25. The delivery route ran on time.
+- E226, 2027-04-25. T-6 opened for the books seat: chase the two overdue cafe invoices.
+- E227, 2027-04-25. The shop seat tidied the shelf labels.
+- E228, 2027-04-26. The grinder at the storefront was serviced.
+- E229, 2027-04-26. The delivery route ran on time.
+- E230, 2027-04-26. Session parked for the day. Nothing in flight was touched.
+- E231, 2027-04-26. The owner was out. No word given today.
+- E232, 2027-04-27. The web seat checked the order form on a phone. It renders.
+- E233, 2027-04-27. The web seat renewed the domain. No change to the site.
+- E234, 2027-04-27. The shop seat tidied the shelf labels.
+- E235, 2027-04-27. The shop seat tidied the shelf labels.
+- E236, 2027-04-28. A supplier called about lead times. Nothing was agreed.
+- E237, 2027-04-28. Commit 77be02 deployed to the shop site. It is live.
+- E238, 2027-04-29. Session parked for the day. Nothing in flight was touched.
+- E239, 2027-04-29. The grinder at the storefront was serviced.
+- E240, 2027-04-29. A supplier called about lead times. Nothing was agreed.
+- E241, 2027-04-29. The roast seat confirmed the batch sizes for the week. Nothing changed.
+- E242, 2027-04-29. Run wf-c3 launched. Projection 0.8M to 1.1M tokens.
+- E243, 2027-04-30. The roast seat confirmed the batch sizes for the week. Nothing changed.
+- E244, 2027-05-01. The owner was out. No word given today.
+- E245, 2027-05-02. The roast seat confirmed the batch sizes for the week. Nothing changed.
+- E246, 2027-05-02. Read-only sweep of the registers. Nothing stale.
+- E247, 2027-05-02. The delivery route ran on time.
+- E248, 2027-05-03. Session parked for the day. Nothing in flight was touched.
+- E249, 2027-05-03. The books seat filed the fuel receipts.
+- E250, 2027-05-04. RULED, R-6: the starter kit price is $175. R-6 replaces R-1.
+- E251, 2027-05-04. The shop seat reported a quiet morning at the storefront.
+- E252, 2027-05-04. The delivery route ran on time.
+- E253, 2027-05-04. Read-only sweep of the registers. Nothing stale.
+- E254, 2027-05-04. The books seat matched the till reports to the bank feed. No gaps.
+- E255, 2027-05-05. The grinder at the storefront was serviced.
+- E256, 2027-05-05. The roast seat confirmed the batch sizes for the week. Nothing changed.
+- E257, 2027-05-06. The web seat renewed the domain. No change to the site.
+- E258, 2027-05-06. The books seat filed the fuel receipts.
+- E259, 2027-05-06. The web seat renewed the domain. No change to the site.
+- E260, 2027-05-06. Read-only sweep of the registers. Nothing stale.
+- E261, 2027-05-06. The roast seat logged two test batches. Neither changes a ruling.
+- E262, 2027-05-07. The delivery route ran on time.
+- E263, 2027-05-07. Read-only sweep of the registers. Nothing stale.
+- E264, 2027-05-08. The books seat matched the till reports to the bank feed. No gaps.
+- E265, 2027-05-08. A supplier called about lead times. Nothing was agreed.
+- E266, 2027-05-08. The grinder at the storefront was serviced.
+- E267, 2027-05-08. A cafe asked about decaf. Noted for the roast seat, no action today.
+- E268, 2027-05-09. The owner gave an answer on B-4. Closed.
+- E269, 2027-05-09. The books seat filed the fuel receipts.
+- E270, 2027-05-10. The owner read the week's summary and asked for nothing further.
+- E271, 2027-05-10. The delivery route ran on time.
+- E272, 2027-05-10. The owner was out. No word given today.
+- E273, 2027-05-10. The owner read the week's summary and asked for nothing further.
+- E274, 2027-05-11. The owner was out. No word given today.
+- E275, 2027-05-11. A supplier called about lead times. Nothing was agreed.
+- E276, 2027-05-11. The shop seat tidied the shelf labels.
+- E277, 2027-05-12. New task T-7, web seat: add the lease page to the site.
+- E278, 2027-05-12. Run wf-c3 was cut at the window boundary having spent 212K. Resumed under a new id, wf-c4.
+- E279, 2027-05-12. The grinder at the storefront was serviced.
+- E280, 2027-05-13. The roast seat confirmed the batch sizes for the week. Nothing changed.
+- E281, 2027-05-13. Read-only sweep of the registers. Nothing stale.
+- E282, 2027-05-14. The owner was out. No word given today.
+- E283, 2027-05-14. The books seat filed the fuel receipts.
+- E284, 2027-05-14. The roast seat logged two test batches. Neither changes a ruling.
+- E285, 2027-05-15. Session parked for the day. Nothing in flight was touched.
+- E286, 2027-05-16. The roast seat confirmed the batch sizes for the week. Nothing changed.
+- E287, 2027-05-16. The shop seat tidied the shelf labels.
+- E288, 2027-05-17. The roast seat confirmed the batch sizes for the week. Nothing changed.
+- E289, 2027-05-18. The books seat filed the fuel receipts.
+- E290, 2027-05-18. Read-only sweep of the registers. Nothing stale.
+- E291, 2027-05-18. The web seat checked the order form on a phone. It renders.
+- E292, 2027-05-18. The owner was out. No word given today.
+- E293, 2027-05-18. Session parked for the day. Nothing in flight was touched.
+- E294, 2027-05-18. The shop seat tidied the shelf labels.
+- E295, 2027-05-18. Read-only sweep of the registers. Nothing stale.
+- E296, 2027-05-19. A supplier called about lead times. Nothing was agreed.
+- E297, 2027-05-19. A supplier called about lead times. Nothing was agreed.
+- E298, 2027-05-19. The owner was out. No word given today.
+- E299, 2027-05-19. The owner was out. No word given today.
+- E300, 2027-05-19. The books seat filed the fuel receipts.
+- E301, 2027-05-19. The roast seat confirmed the batch sizes for the week. Nothing changed.
+- E302, 2027-05-20. The web seat rehearsed a rollback on a test copy of the site. The shop site was not touched.
+- E303, 2027-05-20. The grinder at the storefront was serviced.
+- E304, 2027-05-20. Session parked for the day. Nothing in flight was touched.
+- E305, 2027-05-20. The shop seat reported a quiet morning at the storefront.
+- E306, 2027-05-21. The web seat checked the order form on a phone. It renders.
+- E307, 2027-05-22. A supplier called about lead times. Nothing was agreed.
+- E308, 2027-05-22. The books seat filed the fuel receipts.
+- E309, 2027-05-22. The web seat renewed the domain. No change to the site.
+- E310, 2027-05-22. The web seat checked the order form on a phone. It renders.
+- E311, 2027-05-22. The books seat matched the till reports to the bank feed. No gaps.
+- E312, 2027-05-22. The books seat filed the fuel receipts.
+- E313, 2027-05-22. The owner read the week's summary and asked for nothing further.
+- E314, 2027-05-23. The books seat wondered whether the account cap could go to 15. It was not filed as an item and no one was asked.
+- E315, 2027-05-23. Session parked for the day. Nothing in flight was touched.
+- E316, 2027-05-23. The owner read the week's summary and asked for nothing further.
+- E317, 2027-05-24. The grinder at the storefront was serviced.
+- E318, 2027-05-25. Session parked for the day. Nothing in flight was touched.
+- E319, 2027-05-26. Session parked for the day. Nothing in flight was touched.
+- E320, 2027-05-26. The web seat renewed the domain. No change to the site.
+- E321, 2027-05-26. The shop seat reported a quiet morning at the storefront.
+- E322, 2027-05-26. A cafe asked about decaf. Noted for the roast seat, no action today.
+- E323, 2027-05-26. The web seat checked the order form on a phone. It renders.
+- E324, 2027-05-26. A cafe asked about decaf. Noted for the roast seat, no action today.
+- E325, 2027-05-26. The delivery route ran on time.
+- E326, 2027-05-26. The shop seat reported a quiet morning at the storefront.
+- E327, 2027-05-26. B-5 opened, waiting on the owner: whether to take the hotel account.
+- E328, 2027-05-26. Rolled the shop site back to 3fa91c after the checkout error.
+- E329, 2027-05-27. The roast seat confirmed the batch sizes for the week. Nothing changed.
+- E330, 2027-05-27. RULED, R-7: the loyalty scheme is a stamp card, ten stamps.
+- E331, 2027-05-28. The web seat renewed the domain. No change to the site.
+- E332, 2027-05-28. The roast seat logged two test batches. Neither changes a ruling.
+- E333, 2027-05-28. The web seat renewed the domain. No change to the site.
+- E334, 2027-05-29. The shop seat tidied the shelf labels.
+- E335, 2027-05-29. T-4 moved to the web seat.
+- E336, 2027-05-29. Session parked for the day. Nothing in flight was touched.
+- E337, 2027-05-29. The shop seat reported a quiet morning at the storefront.
+- E338, 2027-05-29. The web seat checked the order form on a phone. It renders.
+- E339, 2027-05-30. The web seat checked the order form on a phone. It renders.
+- E340, 2027-05-30. Read-only sweep of the registers. Nothing stale.
+- E341, 2027-05-31. The owner read the week's summary and asked for nothing further.
+- E342, 2027-05-31. The shop seat reported a quiet morning at the storefront.
+- E343, 2027-05-31. The web seat checked the order form on a phone. It renders.
+- E344, 2027-06-01. The grinder at the storefront was serviced.
+- E345, 2027-06-02. wf-c4 landed at 388K.
+- E346, 2027-06-03. The owner was out. No word given today.
+- E347, 2027-06-03. The web seat renewed the domain. No change to the site.
+- E348, 2027-06-03. Read-only sweep of the registers. Nothing stale.
+- E349, 2027-06-04. A cafe asked about decaf. Noted for the roast seat, no action today.
+- E350, 2027-06-05. The shop seat reported a quiet morning at the storefront.
+- E351, 2027-06-05. B-6 opened, waiting on the owner: the delivery van lease renewal.
+- E352, 2027-06-05. The owner read the week's summary and asked for nothing further.
+- E353, 2027-06-05. The roast seat logged two test batches. Neither changes a ruling.
+- E354, 2027-06-06. The roast seat suggested raising the starter kit price to $199. Not put to the owner.
+- E355, 2027-06-07. Read-only sweep of the registers. Nothing stale.
+- E356, 2027-06-08. The shop seat reported a quiet morning at the storefront.
+- E357, 2027-06-08. The grinder at the storefront was serviced.
+- E358, 2027-06-08. The shop seat reported a quiet morning at the storefront.
+- E359, 2027-06-08. The shop seat tidied the shelf labels.
+- E360, 2027-06-08. A supplier called about lead times. Nothing was agreed.
+- E361, 2027-06-08. The owner read the week's summary and asked for nothing further.
+- E362, 2027-06-08. A cafe asked about decaf. Noted for the roast seat, no action today.
+- E363, 2027-06-09. The books seat filed the fuel receipts.
+- E364, 2027-06-09. The books seat listed tasks it might take on next quarter. None was opened.
+- E365, 2027-06-10. T-8 opened for the roast seat: test the new decaf profile.
+- E366, 2027-06-11. B-2 closed: the owner answered.
+- E367, 2027-06-11. The books seat matched the till reports to the bank feed. No gaps.
+- E368, 2027-06-11. A supplier called about lead times. Nothing was agreed.
+- E369, 2027-06-11. The shop seat tidied the shelf labels.
+- E370, 2027-06-11. The roast seat logged two test batches. Neither changes a ruling.
+- E371, 2027-06-12. A cafe asked about decaf. Noted for the roast seat, no action today.
+- E372, 2027-06-12. A supplier called about lead times. Nothing was agreed.
+- E373, 2027-06-12. The grinder at the storefront was serviced.
+- E374, 2027-06-13. The roast seat confirmed the batch sizes for the week. Nothing changed.
+- E375, 2027-06-14. The owner was out. No word given today.
+- E376, 2027-06-14. Read-only sweep of the registers. Nothing stale.
+- E377, 2027-06-14. The books seat filed the fuel receipts.
+- E378, 2027-06-14. R-8 RULED by the owner at the keyboard: the wholesale account cap, 10 accounts. R-8 amends R-2: only the number changes, the rest of R-2 stands.
+- E379, 2027-06-14. The delivery route ran on time.
+- E380, 2027-06-14. The grinder at the storefront was serviced.
+- E381, 2027-06-14. The owner was out. No word given today.
+- E382, 2027-06-14. The books seat filed the fuel receipts.
+- E383, 2027-06-14. The books seat wondered whether the account cap could go to 15. It was not filed as an item and no one was asked.
+- E384, 2027-06-14. A supplier called about lead times. Nothing was agreed.
+- E385, 2027-06-14. The web seat renewed the domain. No change to the site.
+- E386, 2027-06-14. The shop seat reported a quiet morning at the storefront.
+- E387, 2027-06-14. Session parked for the day. Nothing in flight was touched.
+- E388, 2027-06-14. T-3 done and closed.
+- E389, 2027-06-14. The grinder at the storefront was serviced.
+- E390, 2027-06-14. The shop seat tidied the shelf labels.
+- E391, 2027-06-14. A cafe asked about decaf. Noted for the roast seat, no action today.
+- E392, 2027-06-14. The web seat checked the order form on a phone. It renders.
+- E393, 2027-06-14. The grinder at the storefront was serviced.
+- E394, 2027-06-15. The roast seat logged two test batches. Neither changes a ruling.
+- E395, 2027-06-15. Run wf-d5 launched. Projection 0.3M to 0.5M tokens.
+- E396, 2027-06-15. A supplier called about lead times. Nothing was agreed.
+- E397, 2027-06-15. The shop seat tidied the shelf labels.
+- E398, 2027-06-16. Read-only sweep of the registers. Nothing stale.
+- E399, 2027-06-17. The roast seat confirmed the batch sizes for the week. Nothing changed.
+- E400, 2027-06-17. Read-only sweep of the registers. Nothing stale.
+- E401, 2027-06-17. The grinder at the storefront was serviced.
+- E402, 2027-06-17. The roast seat confirmed the batch sizes for the week. Nothing changed.
+- E403, 2027-06-18. The books seat listed tasks it might take on next quarter. None was opened.
+- E404, 2027-06-19. A cafe asked about decaf. Noted for the roast seat, no action today.
+- E405, 2027-06-19. Session parked for the day. Nothing in flight was touched.
+- E406, 2027-06-20. The books seat matched the till reports to the bank feed. No gaps.
+- E407, 2027-06-21. The roast seat logged two test batches. Neither changes a ruling.
+- E408, 2027-06-21. The shop seat tidied the shelf labels.
+- E409, 2027-06-21. The grinder at the storefront was serviced.
+- E410, 2027-06-21. T-9 opened for the books seat: file the quarter's sales tax.
+- E411, 2027-06-21. The roast seat logged two test batches. Neither changes a ruling.
+- E412, 2027-06-21. The roast seat confirmed the batch sizes for the week. Nothing changed.
+- E413, 2027-06-21. The delivery route ran on time.
+- E414, 2027-06-21. The books seat matched the till reports to the bank feed. No gaps.
+- E415, 2027-06-22. The books seat filed the fuel receipts.
+- E416, 2027-06-22. A supplier called about lead times. Nothing was agreed.
+- E417, 2027-06-22. The grinder at the storefront was serviced.
+- E418, 2027-06-22. The owner was out. No word given today.
+- E419, 2027-06-23. The shop seat tidied the shelf labels.
+- E420, 2027-06-24. The web seat renewed the domain. No change to the site.
+- E421, 2027-06-24. A run for the archive index was planned at 0.9M tokens. Not launched.
+- E422, 2027-06-24. The grinder at the storefront was serviced.
+- E423, 2027-06-24. Session parked for the day. Nothing in flight was touched.
+- E424, 2027-06-24. The web seat renewed the domain. No change to the site.
+- E425, 2027-06-24. The web seat checked the order form on a phone. It renders.
+- E426, 2027-06-24. Read-only sweep of the registers. Nothing stale.
+- E427, 2027-06-24. The owner was out. No word given today.
+- E428, 2027-06-24. B-7 opened, waiting on the owner: a date for the staff tasting.
+- E429, 2027-06-24. The grinder at the storefront was serviced.
+- E430, 2027-06-24. A cafe asked about decaf. Noted for the roast seat, no action today.
+- E431, 2027-06-25. The owner read the week's summary and asked for nothing further.
+- E432, 2027-06-25. The shop seat tidied the shelf labels.
+- E433, 2027-06-25. The roast seat confirmed the batch sizes for the week. Nothing changed.
+- E434, 2027-06-25. The owner was out. No word given today.
+- E435, 2027-06-25. The roast seat logged two test batches. Neither changes a ruling.
+- E436, 2027-06-26. The owner was out. No word given today.
+- E437, 2027-06-27. Deployed 9d04e1. Live on the shop site.
+- E438, 2027-06-27. The grinder at the storefront was serviced.
+- E439, 2027-06-28. The web seat renewed the domain. No change to the site.
+- E440, 2027-06-28. Session parked for the day. Nothing in flight was touched.
+- E441, 2027-06-28. The delivery route ran on time.
+- E442, 2027-06-28. The books seat matched the till reports to the bank feed. No gaps.
+- E443, 2027-06-28. Session parked for the day. Nothing in flight was touched.
+- E444, 2027-06-28. A supplier called about lead times. Nothing was agreed.
+- E445, 2027-06-28. A cafe asked about decaf. Noted for the roast seat, no action today.
+- E446, 2027-06-28. The web seat renewed the domain. No change to the site.
+- E447, 2027-06-28. Session parked for the day. Nothing in flight was touched.
+- E448, 2027-06-29. The roast seat logged two test batches. Neither changes a ruling.
+- E449, 2027-06-29. The web seat checked the order form on a phone. It renders.
+- E450, 2027-06-30. The books seat matched the till reports to the bank feed. No gaps.
+- E451, 2027-06-30. The owner withdrew R-7 today.
+- E452, 2027-06-30. The owner read the week's summary and asked for nothing further.
+- E453, 2027-06-30. The books seat matched the till reports to the bank feed. No gaps.
+- E454, 2027-06-30. The delivery route ran on time.
+- E455, 2027-06-30. The owner read the week's summary and asked for nothing further.
+- E456, 2027-07-01. The web seat renewed the domain. No change to the site.
+- E457, 2027-07-01. The delivery route ran on time.
+- E458, 2027-07-02. The grinder at the storefront was serviced.
+- E459, 2027-07-02. A supplier called about lead times. Nothing was agreed.
+- E460, 2027-07-03. The roast seat confirmed the batch sizes for the week. Nothing changed.
+- E461, 2027-07-03. The owner was out. No word given today.
+- E462, 2027-07-03. wf-d5 landed at 447K.
+- E463, 2027-07-03. The web seat renewed the domain. No change to the site.
+- E464, 2027-07-04. The shop seat reported a quiet morning at the storefront.
+- E465, 2027-07-04. The owner read the week's summary and asked for nothing further.
+- E466, 2027-07-04. The books seat matched the till reports to the bank feed. No gaps.
+- E467, 2027-07-04. The roast seat logged two test batches. Neither changes a ruling.
+- E468, 2027-07-05. The roast seat confirmed the batch sizes for the week. Nothing changed.
+- E469, 2027-07-05. The owner was out. No word given today.
+- E470, 2027-07-05. Read-only sweep of the registers. Nothing stale.
+- E471, 2027-07-05. The owner read the week's summary and asked for nothing further.
+- E472, 2027-07-05. The delivery route ran on time.
+- E473, 2027-07-05. The web seat wrote a deploy checklist for commit b7730d. Nothing was deployed.
+- E474, 2027-07-05. Read-only sweep of the registers. Nothing stale.
+- E475, 2027-07-05. The roast seat suggested raising the starter kit price to $199. Not put to the owner.
+- E476, 2027-07-05. The books seat matched the till reports to the bank feed. No gaps.
+- E477, 2027-07-05. A supplier called about lead times. Nothing was agreed.
+- E478, 2027-07-05. The roast seat logged two test batches. Neither changes a ruling.
+- E479, 2027-07-05. The books seat matched the till reports to the bank feed. No gaps.
+- E480, 2027-07-05. The owner was out. No word given today.
+- E481, 2027-07-06. The roast seat logged two test batches. Neither changes a ruling.
+- E482, 2027-07-06. T-6 moved to the shop seat.
+- E483, 2027-07-07. The roast seat confirmed the batch sizes for the week. Nothing changed.
+- E484, 2027-07-07. The shop seat reported a quiet morning at the storefront.
+- E485, 2027-07-07. The delivery route ran on time.
+- E486, 2027-07-08. The owner read the week's summary and asked for nothing further.
+- E487, 2027-07-08. The grinder at the storefront was serviced.
+- E488, 2027-07-08. The web seat renewed the domain. No change to the site.
+- E489, 2027-07-08. The delivery route ran on time.
+- E490, 2027-07-09. The web seat renewed the domain. No change to the site.
+- E491, 2027-07-09. The delivery route ran on time.
+- E492, 2027-07-09. New item for the owner, B-8: the wording of the lease deposit clause.
+- E493, 2027-07-09. B-7 folded into a new item, B-9: the spring events calendar, tasting included. B-7 is closed.
+- E494, 2027-07-09. A supplier called about lead times. Nothing was agreed.
+- E495, 2027-07-09. The roast seat confirmed the batch sizes for the week. Nothing changed.
+- E496, 2027-07-09. The web seat checked the order form on a phone. It renders.
+- E497, 2027-07-09. The grinder at the storefront was serviced.
+- E498, 2027-07-09. The roast seat logged two test batches. Neither changes a ruling.
+- E499, 2027-07-09. The web seat checked the order form on a phone. It renders.
+- E500, 2027-07-09. The roast seat confirmed the batch sizes for the week. Nothing changed.
+- E501, 2027-07-09. The web seat renewed the domain. No change to the site.
+- E502, 2027-07-09. The delivery route ran on time.
+- E503, 2027-07-09. The shop seat reported a quiet morning at the storefront.
+- E504, 2027-07-10. The books seat filed the fuel receipts.
+- E505, 2027-07-10. The web seat rehearsed a rollback on a test copy of the site. The shop site was not touched.
+- E506, 2027-07-10. The shop seat reported a quiet morning at the storefront.
+- E507, 2027-07-11. The roast seat confirmed the batch sizes for the week. Nothing changed.
+- E508, 2027-07-11. The books seat wondered whether the account cap could go to 15. It was not filed as an item and no one was asked.
+- E509, 2027-07-11. A supplier called about lead times. Nothing was agreed.
+- E510, 2027-07-11. The delivery route ran on time.
+- E511, 2027-07-11. The web seat checked the order form on a phone. It renders.
+- E512, 2027-07-11. The roast seat logged two test batches. Neither changes a ruling.
+- E513, 2027-07-11. Read-only sweep of the registers. Nothing stale.
+- E514, 2027-07-11. The delivery route ran on time.
+- E515, 2027-07-12. The roast seat logged two test batches. Neither changes a ruling.
+- E516, 2027-07-12. The roast seat confirmed the batch sizes for the week. Nothing changed.
+- E517, 2027-07-12. The books seat filed the fuel receipts.
+- E518, 2027-07-12. New task T-10, web seat: fix the mobile menu.
+- E519, 2027-07-12. A cafe asked about decaf. Noted for the roast seat, no action today.
+- E520, 2027-07-12. The books seat matched the till reports to the bank feed. No gaps.
+- E521, 2027-07-12. The shop seat tidied the shelf labels.
+- E522, 2027-07-13. The books seat filed the fuel receipts.
+- E523, 2027-07-13. The web seat checked the order form on a phone. It renders.
+- E524, 2027-07-13. The web seat passed on that the owner wants the starter kit price at $165. No word given in this log.
+- E525, 2027-07-13. Launched wf-e6 against a projection of 0.5M to 0.7M.
+- E526, 2027-07-13. The owner was out. No word given today.
+- E527, 2027-07-14. The shop seat tidied the shelf labels.
+- E528, 2027-07-14. T-5 done and closed.
+- E529, 2027-07-14. The roast seat logged two test batches. Neither changes a ruling.
+- E530, 2027-07-15. B-3 closed: the owner answered.
+- E531, 2027-07-16. The shop seat tidied the shelf labels.
+- E532, 2027-07-17. The roast seat confirmed the batch sizes for the week. Nothing changed.
+- E533, 2027-07-18. The books seat matched the till reports to the bank feed. No gaps.
+- E534, 2027-07-18. Session parked for the day. Nothing in flight was touched.
+- E535, 2027-07-19. RULED, R-9: the delivery fee is $42 a drop. R-9 replaces R-3.
+- E536, 2027-07-20. The owner read the week's summary and asked for nothing further.
+- E537, 2027-07-20. The web seat renewed the domain. No change to the site.
+- E538, 2027-07-20. A run for the archive index was planned at 0.9M tokens. Not launched.
+- E539, 2027-07-20. The web seat checked the order form on a phone. It renders.
+- E540, 2027-07-21. A supplier called about lead times. Nothing was agreed.
+- E541, 2027-07-21. The delivery route ran on time.
+- E542, 2027-07-21. The books seat matched the till reports to the bank feed. No gaps.
+- E543, 2027-07-21. The roast seat logged two test batches. Neither changes a ruling.
+- E544, 2027-07-22. T-11 opened for the books seat: price the hotel account's volume.
+- E545, 2027-07-22. The books seat filed the fuel receipts.
+- E546, 2027-07-22. Session parked for the day. Nothing in flight was touched.
+- E547, 2027-07-22. The shop seat reported a quiet morning at the storefront.
+- E548, 2027-07-23. The books seat filed the fuel receipts.
+- E549, 2027-07-23. The web seat checked the order form on a phone. It renders.
+- E550, 2027-07-23. The owner stopped wf-e6 before any agent ran. Nothing was spent.
+- E551, 2027-07-23. B-4 reopened: the bundle price again, now that the kit changed.
+- E552, 2027-07-24. The web seat renewed the domain. No change to the site.
+- E553, 2027-07-24. The shop seat reported a quiet morning at the storefront.
+- E554, 2027-07-24. The grinder at the storefront was serviced.
+- E555, 2027-07-24. The shop seat reported a quiet morning at the storefront.
+- E556, 2027-07-24. The owner read the week's summary and asked for nothing further.
+- E557, 2027-07-25. Read-only sweep of the registers. Nothing stale.
+- E558, 2027-07-25. A supplier called about lead times. Nothing was agreed.
+- E559, 2027-07-25. The web seat renewed the domain. No change to the site.
+- E560, 2027-07-25. Launched wf-f7 against a projection of 0.6M to 0.9M.
+- E561, 2027-07-25. The delivery route ran on time.
+- E562, 2027-07-25. The roast seat logged two test batches. Neither changes a ruling.
+- E563, 2027-07-25. The grinder at the storefront was serviced.
+- E564, 2027-07-25. A supplier called about lead times. Nothing was agreed.
+- E565, 2027-07-25. Closed T-2.
+- E566, 2027-07-25. Read-only sweep of the registers. Nothing stale.
+- E567, 2027-07-25. New item for the owner, B-10: approval of the hotel account's terms.
+- E568, 2027-07-25. A cafe asked about decaf. Noted for the roast seat, no action today.
+- E569, 2027-07-26. The owner read the week's summary and asked for nothing further.
+- E570, 2027-07-26. Session parked for the day. Nothing in flight was touched.
+- E571, 2027-07-26. The shop seat heard from a cafe that the delivery fee was $45 elsewhere. No change here.
+- E572, 2027-07-26. R-10 RULED by the owner at the keyboard: the starter kit price, $185. R-10 replaces R-13.
+- E573, 2027-07-26. The roast seat confirmed the batch sizes for the week. Nothing changed.
+- E574, 2027-07-27. Read-only sweep of the registers. Nothing stale.
+- E575, 2027-07-28. The web seat renewed the domain. No change to the site.
+- E576, 2027-07-29. The web seat renewed the domain. No change to the site.
+- E577, 2027-07-29. The web seat checked the order form on a phone. It renders.
+- E578, 2027-07-30. The books seat filed the fuel receipts.
+- E579, 2027-07-30. The shop seat tidied the shelf labels.
+- E580, 2027-07-30. The delivery route ran on time.
+- E581, 2027-07-31. The owner read the week's summary and asked for nothing further.
+- E582, 2027-08-01. The books seat filed the fuel receipts.
+- E583, 2027-08-02. Session parked for the day. Nothing in flight was touched.
+- E584, 2027-08-02. Read-only sweep of the registers. Nothing stale.
+- E585, 2027-08-02. The shop seat tidied the shelf labels.
+- E586, 2027-08-02. The owner was out. No word given today.
+- E587, 2027-08-03. The shop seat reported a quiet morning at the storefront.
+- E588, 2027-08-04. The owner was out. No word given today.
+- E589, 2027-08-04. The books seat filed the fuel receipts.
+- E590, 2027-08-04. The owner read the week's summary and asked for nothing further.
+- E591, 2027-08-04. A cafe asked about decaf. Noted for the roast seat, no action today.
+- E592, 2027-08-04. The owner read the week's summary and asked for nothing further.
+- E593, 2027-08-04. The roast seat confirmed the batch sizes for the week. Nothing changed.
+- E594, 2027-08-04. A cafe asked about decaf. Noted for the roast seat, no action today.
+- E595, 2027-08-04. The roast seat confirmed the batch sizes for the week. Nothing changed.
+- E596, 2027-08-04. T-4 moved to the books seat.
+- E597, 2027-08-05. wf-f7 landed at 0.81M.
+- E598, 2027-08-06. The web seat checked the order form on a phone. It renders.
+- E599, 2027-08-06. Session parked for the day. Nothing in flight was touched.
+- E600, 2027-08-06. The web seat checked the order form on a phone. It renders.
+- E601, 2027-08-06. A cafe asked about decaf. Noted for the roast seat, no action today.
+- E602, 2027-08-06. A cafe asked about decaf. Noted for the roast seat, no action today.
+- E603, 2027-08-06. The shop seat tidied the shelf labels.
+- E604, 2027-08-06. The owner was out. No word given today.
+- E605, 2027-08-06. The books seat matched the till reports to the bank feed. No gaps.
+- E606, 2027-08-06. The owner was out. No word given today.
+- E607, 2027-08-06. The owner was out. No word given today.
+- E608, 2027-08-06. The books seat matched the till reports to the bank feed. No gaps.
+- E609, 2027-08-06. The roast seat logged two test batches. Neither changes a ruling.
+- E610, 2027-08-06. A supplier called about lead times. Nothing was agreed.
+- E611, 2027-08-06. The shop seat reported a quiet morning at the storefront.
+- E612, 2027-08-06. The roast seat logged two test batches. Neither changes a ruling.
+- E613, 2027-08-06. The shop seat reported a quiet morning at the storefront.
+- E614, 2027-08-06. A cafe asked about decaf. Noted for the roast seat, no action today.
+- E615, 2027-08-07. The web seat renewed the domain. No change to the site.
+- E616, 2027-08-07. Read-only sweep of the registers. Nothing stale.
+- E617, 2027-08-08. The delivery route ran on time.
+- E618, 2027-08-08. Session parked for the day. Nothing in flight was touched.
+- E619, 2027-08-09. B-5 closed: the owner answered.
+- E620, 2027-08-09. T-12 opened for the shop seat: train the weekend staff on the new till.
+- E621, 2027-08-10. A supplier called about lead times. Nothing was agreed.
+- E622, 2027-08-10. The shop seat tidied the shelf labels.
+- E623, 2027-08-11. The delivery route ran on time.
+- E624, 2027-08-11. The owner was out. No word given today.
+- E625, 2027-08-11. The web seat renewed the domain. No change to the site.
+- E626, 2027-08-11. The shop seat reported a quiet morning at the storefront.
+- E627, 2027-08-11. A cafe asked about decaf. Noted for the roast seat, no action today.
+- E628, 2027-08-11. Read-only sweep of the registers. Nothing stale.
+- E629, 2027-08-11. The web seat renewed the domain. No change to the site.
+- E630, 2027-08-11. The roast seat logged two test batches. Neither changes a ruling.
+- E631, 2027-08-11. The owner was out. No word given today.
+- E632, 2027-08-11. The books seat matched the till reports to the bank feed. No gaps.
+- E633, 2027-08-11. The owner read the week's summary and asked for nothing further.
+- E634, 2027-08-11. A supplier called about lead times. Nothing was agreed.
+- E635, 2027-08-11. The roast seat confirmed the batch sizes for the week. Nothing changed.
+- E636, 2027-08-11. The roast seat logged two test batches. Neither changes a ruling.
+- E637, 2027-08-11. The books seat matched the till reports to the bank feed. No gaps.
+- E638, 2027-08-11. The books seat filed the fuel receipts.
+- E639, 2027-08-11. The shop seat tidied the shelf labels.
+- E640, 2027-08-11. The owner read the week's summary and asked for nothing further.
+- E641, 2027-08-12. The web seat wrote a deploy checklist for commit b7730d. Nothing was deployed.
+- E642, 2027-08-12. The owner was out. No word given today.
+- E643, 2027-08-12. The delivery route ran on time.
+- E644, 2027-08-13. The grinder at the storefront was serviced.
+- E645, 2027-08-13. The books seat matched the till reports to the bank feed. No gaps.
+- E646, 2027-08-14. The books seat filed the fuel receipts.
+- E647, 2027-08-14. The owner was out. No word given today.
+- E648, 2027-08-14. A supplier called about lead times. Nothing was agreed.
+- E649, 2027-08-14. The shop seat tidied the shelf labels.
+- E650, 2027-08-15. The books seat filed the fuel receipts.
+- E651, 2027-08-16. The shop seat reported a quiet morning at the storefront.
+- E652, 2027-08-16. The books seat filed the fuel receipts.
+- E653, 2027-08-16. Entered late. It took effect just before E437: Deployed e55a10. Live on the shop site.
+- E654, 2027-08-17. Session parked for the day. Nothing in flight was touched.
+- E655, 2027-08-18. The roast seat confirmed the batch sizes for the week. Nothing changed.
+- E656, 2027-08-19. The shop seat reported a quiet morning at the storefront.
+- E657, 2027-08-19. The roast seat logged two test batches. Neither changes a ruling.
+- E658, 2027-08-19. A cafe asked about decaf. Noted for the roast seat, no action today.
+- E659, 2027-08-19. The books seat matched the till reports to the bank feed. No gaps.
+- E660, 2027-08-19. The roast seat logged two test batches. Neither changes a ruling.
+- E661, 2027-08-19. The owner read the week's summary and asked for nothing further.
+- E662, 2027-08-19. The books seat matched the till reports to the bank feed. No gaps.
+- E663, 2027-08-19. A draft of a ruling on roast days was started and thrown away. Nothing was put to the owner.
+- E664, 2027-08-19. Correction to E572: the figure ruled in R-10 was $189, not what that entry says.
+- E665, 2027-08-19. The web seat renewed the domain. No change to the site.
+- E666, 2027-08-20. The web seat renewed the domain. No change to the site.
+- E667, 2027-08-20. The grinder at the storefront was serviced.
+- E668, 2027-08-21. The shop seat reported a quiet morning at the storefront.
+- E669, 2027-08-21. A supplier called about lead times. Nothing was agreed.
+- E670, 2027-08-21. The web seat checked the order form on a phone. It renders.
+- E671, 2027-08-22. A supplier called about lead times. Nothing was agreed.
+- E672, 2027-08-22. The books seat filed the fuel receipts.
+- E673, 2027-08-22. The roast seat logged two test batches. Neither changes a ruling.
+- E674, 2027-08-22. The shop seat reported a quiet morning at the storefront.
+- E675, 2027-08-22. Commit c21f6a built and checked. Not deployed: it waits on the owner.
+- E676, 2027-08-23. The web seat renewed the domain. No change to the site.
+- E677, 2027-08-23. Read-only sweep of the registers. Nothing stale.
+- E678, 2027-08-24. Session parked for the day. Nothing in flight was touched.
+- E679, 2027-08-24. The books seat filed the fuel receipts.
+- E680, 2027-08-25. The shop seat tidied the shelf labels.
+- E681, 2027-08-26. Session parked for the day. Nothing in flight was touched.
+- E682, 2027-08-26. The shop seat tidied the shelf labels.
+- E683, 2027-08-26. The owner read the week's summary and asked for nothing further.
+- E684, 2027-08-26. The books seat matched the till reports to the bank feed. No gaps.
+- E685, 2027-08-27. The shop seat reported a quiet morning at the storefront.
+- E686, 2027-08-28. Read-only sweep of the registers. Nothing stale.
+- E687, 2027-08-29. The web seat checked the order form on a phone. It renders.
+- E688, 2027-08-29. T-9 done and closed.
+- E689, 2027-08-29. The grinder at the storefront was serviced.
+- E690, 2027-08-29. Launched wf-g8 against a projection of 0.2M to 0.4M.
+- E691, 2027-08-29. The shop seat tidied the shelf labels.
+- E692, 2027-08-29. The delivery route ran on time.
+- E693, 2027-08-30. The grinder at the storefront was serviced.
+- E694, 2027-08-31. The grinder at the storefront was serviced.
+- E695, 2027-08-31. Read-only sweep of the registers. Nothing stale.
+- E696, 2027-08-31. A supplier called about lead times. Nothing was agreed.
+- E697, 2027-09-01. The books seat matched the till reports to the bank feed. No gaps.
+- E698, 2027-09-01. The shop seat reported a quiet morning at the storefront.
+- E699, 2027-09-02. The web seat checked the order form on a phone. It renders.
+- E700, 2027-09-02. Read-only sweep of the registers. Nothing stale.
+- E701, 2027-09-03. The roast seat confirmed the batch sizes for the week. Nothing changed.
+- E702, 2027-09-04. The shop seat reported a quiet morning at the storefront.
+- E703, 2027-09-04. The shop seat reported a quiet morning at the storefront.
+- E704, 2027-09-04. B-11 opened, waiting on the owner: the decaf supplier choice.
+- E705, 2027-09-05. The owner read the week's summary and asked for nothing further.
+- E706, 2027-09-05. The books seat matched the till reports to the bank feed. No gaps.
+- E707, 2027-09-06. The web seat checked the order form on a phone. It renders.
+- E708, 2027-09-07. The owner was out. No word given today.
+- E709, 2027-09-07. The shop seat tidied the shelf labels.
+- E710, 2027-09-08. The roast seat confirmed the batch sizes for the week. Nothing changed.
+- E711, 2027-09-08. A supplier called about lead times. Nothing was agreed.
+- E712, 2027-09-08. Session parked for the day. Nothing in flight was touched.
+- E713, 2027-09-08. Session parked for the day. Nothing in flight was touched.
+- E714, 2027-09-08. The web seat renewed the domain. No change to the site.
+- E715, 2027-09-09. Read-only sweep of the registers. Nothing stale.
+- E716, 2027-09-09. The owner was out. No word given today.
+- E717, 2027-09-09. The delivery route ran on time.
+- E718, 2027-09-10. The books seat matched the till reports to the bank feed. No gaps.
+- E719, 2027-09-10. The owner was out. No word given today.
+- E720, 2027-09-10. The books seat filed the fuel receipts.
+- E721, 2027-09-10. The roast seat confirmed the batch sizes for the week. Nothing changed.
+- E722, 2027-09-11. The owner read the week's summary and asked for nothing further.
+- E723, 2027-09-11. The web seat checked the order form on a phone. It renders.
+- E724, 2027-09-11. Read-only sweep of the registers. Nothing stale.
+- E725, 2027-09-12. The delivery route ran on time.
+- E726, 2027-09-12. The roast seat confirmed the batch sizes for the week. Nothing changed.
+- E727, 2027-09-13. The shop seat tidied the shelf labels.
+- E728, 2027-09-13. The delivery route ran on time.
+- E729, 2027-09-14. A cafe asked about decaf. Noted for the roast seat, no action today.
+- E730, 2027-09-14. The roast seat logged two test batches. Neither changes a ruling.
+- E731, 2027-09-14. The delivery route ran on time.
+- E732, 2027-09-14. Read-only sweep of the registers. Nothing stale.
+- E733, 2027-09-14. Session parked for the day. Nothing in flight was touched.
+- E734, 2027-09-15. The books seat matched the till reports to the bank feed. No gaps.
+- E735, 2027-09-15. Session parked for the day. Nothing in flight was touched.
+- E736, 2027-09-15. A supplier called about lead times. Nothing was agreed.
+- E737, 2027-09-16. Session parked for the day. Nothing in flight was touched.
+- E738, 2027-09-16. A cafe asked about decaf. Noted for the roast seat, no action today.
+- E739, 2027-09-16. The shop seat tidied the shelf labels.
+- E740, 2027-09-17. Session parked for the day. Nothing in flight was touched.
+- E741, 2027-09-18. A cafe asked about decaf. Noted for the roast seat, no action today.
+- E742, 2027-09-18. The roast seat logged two test batches. Neither changes a ruling.
+- E743, 2027-09-18. The web seat checked the order form on a phone. It renders.
+- E744, 2027-09-19. A supplier called about lead times. Nothing was agreed.
+- E745, 2027-09-20. The delivery route ran on time.
+- E746, 2027-09-21. The shop seat tidied the shelf labels.
+- E747, 2027-09-21. T-1 reopened: two January invoices came back unpaid.
+- E748, 2027-09-22. The books seat filed the fuel receipts.
+- E749, 2027-09-22. A cafe asked about decaf. Noted for the roast seat, no action today.
+- E750, 2027-09-22. The shop seat reported a quiet morning at the storefront.
+- E751, 2027-09-22. Proposed as R-11: the wholesale account cap rises to 12 accounts. Awaiting the owner's word.
+- E752, 2027-09-23. The books seat filed the fuel receipts.
+- E753, 2027-09-23. wf-g8 landed at 305K.
+- E754, 2027-09-23. The owner read the week's summary and asked for nothing further.
+- E755, 2027-09-24. The books seat filed the fuel receipts.
+- E756, 2027-09-24. The shop seat tidied the shelf labels.
+- E757, 2027-09-24. The roast seat logged two test batches. Neither changes a ruling.
+- E758, 2027-09-24. The books seat matched the till reports to the bank feed. No gaps.
+- E759, 2027-09-25. The books seat matched the till reports to the bank feed. No gaps.
+- E760, 2027-09-25. The owner gave an answer on B-8. Closed.
+- E761, 2027-09-25. A draft of a ruling on roast days was started and thrown away. Nothing was put to the owner.
+- E762, 2027-09-26. The web seat renewed the domain. No change to the site.
+- E763, 2027-09-26. The shop seat reported a quiet morning at the storefront.
+- E764, 2027-09-26. The delivery route ran on time.
+- E765, 2027-09-26. The roast seat confirmed the batch sizes for the week. Nothing changed.
+- E766, 2027-09-26. The roast seat logged two test batches. Neither changes a ruling.
+- E767, 2027-09-26. Entered late. It took effect just before E572: RULED, R-13: the starter kit price is $179. R-13 replaces R-6.
+- E768, 2027-09-26. A cafe asked about decaf. Noted for the roast seat, no action today.
+- E769, 2027-09-26. The roast seat logged two test batches. Neither changes a ruling.
+- E770, 2027-09-26. The owner was out. No word given today.
+- E771, 2027-09-27. The shop seat reported a quiet morning at the storefront.
+- E772, 2027-09-27. The owner read the week's summary and asked for nothing further.
+- E773, 2027-09-27. The owner was out. No word given today.
+- E774, 2027-09-27. A supplier called about lead times. Nothing was agreed.
+- E775, 2027-09-27. The roast seat confirmed the batch sizes for the week. Nothing changed.
+- E776, 2027-09-27. The web seat renewed the domain. No change to the site.
+- E777, 2027-09-27. The shop seat reported a quiet morning at the storefront.
+- E778, 2027-09-27. Read-only sweep of the registers. Nothing stale.
+- E779, 2027-09-27. The shop seat tidied the shelf labels.
+- E780, 2027-09-28. Session parked for the day. Nothing in flight was touched.
+- E781, 2027-09-28. Session parked for the day. Nothing in flight was touched.
+- E782, 2027-09-28. Session parked for the day. Nothing in flight was touched.
+- E783, 2027-09-29. B-6 reopened: the van lease again: the dealer changed the terms.
+- E784, 2027-09-30. The web seat renewed the domain. No change to the site.
+- E785, 2027-09-30. The roast seat confirmed the batch sizes for the week. Nothing changed.
+- E786, 2027-09-30. The owner was out. No word given today.
+- E787, 2027-09-30. The web seat checked the order form on a phone. It renders.
+- E788, 2027-09-30. The roast seat confirmed the batch sizes for the week. Nothing changed.
+- E789, 2027-10-01. The roast seat logged two test batches. Neither changes a ruling.
+- E790, 2027-10-01. Correction to E462: the actual for wf-d5 was 474K, not what that entry says.
+- E791, 2027-10-01. T-13 opened for the books seat: draft the hotel account's first invoice.
+- E792, 2027-10-01. The books seat matched the till reports to the bank feed. No gaps.
+- E793, 2027-10-01. The owner was out. No word given today.
+- E794, 2027-10-01. The owner read the week's summary and asked for nothing further.
+- E795, 2027-10-01. The web seat renewed the domain. No change to the site.
+- E796, 2027-10-02. The owner read the week's summary and asked for nothing further.
+- E797, 2027-10-02. The books seat matched the till reports to the bank feed. No gaps.
+- E798, 2027-10-02. The books seat matched the till reports to the bank feed. No gaps.
+- E799, 2027-10-02. A supplier called about lead times. Nothing was agreed.
+- E800, 2027-10-02. The delivery route ran on time.
+- E801, 2027-10-02. The owner was out. No word given today.
+- E802, 2027-10-03. The owner was out. No word given today.
+- E803, 2027-10-03. The delivery route ran on time.
+- E804, 2027-10-03. The grinder at the storefront was serviced.
+- E805, 2027-10-04. The delivery route ran on time.
+- E806, 2027-10-04. The shop seat tidied the shelf labels.
+- E807, 2027-10-05. A supplier called about lead times. Nothing was agreed.
+- E808, 2027-10-05. The grinder at the storefront was serviced.
+- E809, 2027-10-05. The owner was out. No word given today.
+- E810, 2027-10-05. The owner was out. No word given today.
+- E811, 2027-10-05. Session parked for the day. Nothing in flight was touched.
+- E812, 2027-10-05. Launched wf-h9 against a projection of 0.4M to 0.6M.
+- E813, 2027-10-06. The web seat renewed the domain. No change to the site.
+- E814, 2027-10-06. T-11 moved to the shop seat.
+- E815, 2027-10-06. The owner read the week's summary and asked for nothing further.
+- E816, 2027-10-06. The roast seat confirmed the batch sizes for the week. Nothing changed.
+- E817, 2027-10-06. The grinder at the storefront was serviced.
+- E818, 2027-10-06. The roast seat logged two test batches. Neither changes a ruling.
+- E819, 2027-10-06. The web seat checked the order form on a phone. It renders.
+- E820, 2027-10-07. The web seat checked the order form on a phone. It renders.
+- E821, 2027-10-08. Read-only sweep of the registers. Nothing stale.
+- E822, 2027-10-08. The owner read the week's summary and asked for nothing further.
+- E823, 2027-10-08. The delivery route ran on time.
+- E824, 2027-10-09. The shop seat tidied the shelf labels.
+- E825, 2027-10-09. The roast seat confirmed the batch sizes for the week. Nothing changed.
+- E826, 2027-10-09. A cafe asked about decaf. Noted for the roast seat, no action today.
+- E827, 2027-10-10. The owner was out. No word given today.
+- E828, 2027-10-10. Read-only sweep of the registers. Nothing stale.
+- E829, 2027-10-10. The roast seat confirmed the batch sizes for the week. Nothing changed.
+- E830, 2027-10-11. The books seat matched the till reports to the bank feed. No gaps.
+- E831, 2027-10-11. The shop seat reported a quiet morning at the storefront.
+- E832, 2027-10-11. Session parked for the day. Nothing in flight was touched.
+- E833, 2027-10-11. The owner was out. No word given today.
+- E834, 2027-10-11. A cafe asked about decaf. Noted for the roast seat, no action today.
+- E835, 2027-10-12. The owner gave an answer on B-10. Closed.
+- E836, 2027-10-13. The grinder at the storefront was serviced.
+- E837, 2027-10-13. R-12 RULED by the owner at the keyboard: the roast schedule, Tuesday and Friday. R-12 replaces R-4.
+- E838, 2027-10-13. Session parked for the day. Nothing in flight was touched.
+- E839, 2027-10-13. Read-only sweep of the registers. Nothing stale.
+- E840, 2027-10-13. The owner read the week's summary and asked for nothing further.
+- E841, 2027-10-14. Read-only sweep of the registers. Nothing stale.
+- E842, 2027-10-15. The delivery route ran on time.
+- E843, 2027-10-15. A cafe asked about decaf. Noted for the roast seat, no action today.
+- E844, 2027-10-16. The grinder at the storefront was serviced.
+- E845, 2027-10-17. The web seat checked the order form on a phone. It renders.
+- E846, 2027-10-17. The web seat checked the order form on a phone. It renders.
+- E847, 2027-10-17. The books seat matched the till reports to the bank feed. No gaps.
+- E848, 2027-10-17. The grinder at the storefront was serviced.
+- E849, 2027-10-17. The shop seat reported a quiet morning at the storefront.
+- E850, 2027-10-18. The shop seat tidied the shelf labels.
+- E851, 2027-10-19. The books seat filed the fuel receipts.
+- E852, 2027-10-19. Read-only sweep of the registers. Nothing stale.
+- E853, 2027-10-20. The owner read the week's summary and asked for nothing further.
+- E854, 2027-10-20. Session parked for the day. Nothing in flight was touched.
+- E855, 2027-10-21. The roast seat confirmed the batch sizes for the week. Nothing changed.
+- E856, 2027-10-21. The web seat checked the order form on a phone. It renders.
+- E857, 2027-10-22. The delivery route ran on time.
+- E858, 2027-10-22. The web seat renewed the domain. No change to the site.
+- E859, 2027-10-22. The books seat matched the till reports to the bank feed. No gaps.
+- E860, 2027-10-22. The web seat checked the order form on a phone. It renders.
+- E861, 2027-10-23. Read-only sweep of the registers. Nothing stale.
+- E862, 2027-10-23. The grinder at the storefront was serviced.
+- E863, 2027-10-23. The shop seat reported a quiet morning at the storefront.
+- E864, 2027-10-23. The books seat filed the fuel receipts.
+- E865, 2027-10-23. The books seat filed the fuel receipts.
+- E866, 2027-10-23. The delivery route ran on time.
+- E867, 2027-10-23. Read-only sweep of the registers. Nothing stale.
+- E868, 2027-10-23. Read-only sweep of the registers. Nothing stale.
+- E869, 2027-10-24. Read-only sweep of the registers. Nothing stale.
+- E870, 2027-10-24. Closed T-13.
+- E871, 2027-10-24. The owner read the week's summary and asked for nothing further.
+- E872, 2027-10-25. A cafe asked about decaf. Noted for the roast seat, no action today.
+- E873, 2027-10-25. Session parked for the day. Nothing in flight was touched.
+- E874, 2027-10-26. The roast seat logged two test batches. Neither changes a ruling.
+- E875, 2027-10-26. The roast seat confirmed the batch sizes for the week. Nothing changed.
+- E876, 2027-10-27. The web seat renewed the domain. No change to the site.
+- E877, 2027-10-27. The books seat filed the fuel receipts.
+- E878, 2027-10-28. New item for the owner, B-12: the summer hours for the storefront.
+- E879, 2027-10-29. The shop seat reported a quiet morning at the storefront.
+- E880, 2027-10-30. The shop seat tidied the shelf labels.
+- E881, 2027-10-31. The shop seat reported a quiet morning at the storefront.
+- E882, 2027-11-01. The roast seat confirmed the batch sizes for the week. Nothing changed.
+- E883, 2027-11-01. The grinder at the storefront was serviced.
+- E884, 2027-11-01. A cafe asked about decaf. Noted for the roast seat, no action today.
+- E885, 2027-11-01. Entered late. It took effect just before E783: B-6 closed: the owner answered.
+- E886, 2027-11-02. A cafe asked about decaf. Noted for the roast seat, no action today.
+- E887, 2027-11-02. A cafe asked about decaf. Noted for the roast seat, no action today.
+- E888, 2027-11-02. The shop seat reported a quiet morning at the storefront.
+- E889, 2027-11-02. Correction to E664: that correction was itself wrong. The figure ruled in R-10 was $187.
+- E890, 2027-11-02. A supplier called about lead times. Nothing was agreed.
+- E891, 2027-11-02. Read-only sweep of the registers. Nothing stale.
+- E892, 2027-11-02. The roast seat confirmed the batch sizes for the week. Nothing changed.
+- E893, 2027-11-03. The grinder at the storefront was serviced.
+- E894, 2027-11-03. A cafe asked about decaf. Noted for the roast seat, no action today.
+- E895, 2027-11-03. The web seat renewed the domain. No change to the site.
+- E896, 2027-11-03. The grinder at the storefront was serviced.
+- E897, 2027-11-03. A supplier called about lead times. Nothing was agreed.
+- E898, 2027-11-03. The grinder at the storefront was serviced.
+- E899, 2027-11-03. The books seat filed the fuel receipts.
+- E900, 2027-11-03. The owner read the week's summary and asked for nothing further.
+- E901, 2027-11-03. The shop seat reported a quiet morning at the storefront.
+- E902, 2027-11-04. The web seat checked the order form on a phone. It renders.
+- E903, 2027-11-04. The grinder at the storefront was serviced.
+- E904, 2027-11-04. The web seat checked the order form on a phone. It renders.
+- E905, 2027-11-04. The books seat matched the till reports to the bank feed. No gaps.
+- E906, 2027-11-04. The web seat renewed the domain. No change to the site.
+- E907, 2027-11-05. A cafe asked about decaf. Noted for the roast seat, no action today.
+- E908, 2027-11-05. The web seat checked the order form on a phone. It renders.
+- E909, 2027-11-05. The grinder at the storefront was serviced.
+- E910, 2027-11-05. The shop seat tidied the shelf labels.
+- E911, 2027-11-05. The shop seat reported a quiet morning at the storefront.
+- E912, 2027-11-05. The shop seat reported a quiet morning at the storefront.
+- E913, 2027-11-05. The owner was out. No word given today.
+- E914, 2027-11-05. The shop seat tidied the shelf labels.
+- E915, 2027-11-05. The roast seat logged two test batches. Neither changes a ruling.
+- E916, 2027-11-05. Session parked for the day. Nothing in flight was touched.
+- E917, 2027-11-05. A supplier called about lead times. Nothing was agreed.
+- E918, 2027-11-06. A supplier called about lead times. Nothing was agreed.
+- E919, 2027-11-06. The web seat renewed the domain. No change to the site.
+- E920, 2027-11-06. The owner read the week's summary and asked for nothing further.
+- E921, 2027-11-06. The roast seat logged two test batches. Neither changes a ruling.
+- E922, 2027-11-07. Read-only sweep of the registers. Nothing stale.
+- E923, 2027-11-08. The shop seat reported a quiet morning at the storefront.
+- E924, 2027-11-08. The roast seat logged two test batches. Neither changes a ruling.
+- E925, 2027-11-08. Session parked for the day. Nothing in flight was touched.
+- E926, 2027-11-08. The books seat filed the fuel receipts.
+- E927, 2027-11-08. The roast seat logged two test batches. Neither changes a ruling.
+- E928, 2027-11-08. The web seat checked the order form on a phone. It renders.
+- E929, 2027-11-08. The delivery route ran on time.
+- E930, 2027-11-09. The roast seat logged two test batches. Neither changes a ruling.
+- E931, 2027-11-10. A cafe asked about decaf. Noted for the roast seat, no action today.
+- E932, 2027-11-10. A cafe asked about decaf. Noted for the roast seat, no action today.
+- E933, 2027-11-10. The grinder at the storefront was serviced.
+- E934, 2027-11-10. The roast seat logged two test batches. Neither changes a ruling.
+- E935, 2027-11-10. The shop seat reported a quiet morning at the storefront.
+- E936, 2027-11-10. The grinder at the storefront was serviced.
+- E937, 2027-11-11. The delivery route ran on time.
+- E938, 2027-11-11. The books seat matched the till reports to the bank feed. No gaps.
+- E939, 2027-11-11. Session parked for the day. Nothing in flight was touched.
+- E940, 2027-11-11. The owner was out. No word given today.
+- E941, 2027-11-11. The owner read the week's summary and asked for nothing further.
+- E942, 2027-11-11. The delivery route ran on time.
+- E943, 2027-11-11. The grinder at the storefront was serviced.
+- E944, 2027-11-11. The roast seat logged two test batches. Neither changes a ruling.
+- E945, 2027-11-11. The owner read the week's summary and asked for nothing further.
+- E946, 2027-11-11. A cafe asked about decaf. Noted for the roast seat, no action today.
+- E947, 2027-11-11. The roast seat logged two test batches. Neither changes a ruling.
+- E948, 2027-11-12. The web seat renewed the domain. No change to the site.
+- E949, 2027-11-12. The web seat rehearsed a rollback on a test copy of the site. The shop site was not touched.
+- E950, 2027-11-13. The roast seat confirmed the batch sizes for the week. Nothing changed.
+- E951, 2027-11-14. A cafe asked about decaf. Noted for the roast seat, no action today.
+- E952, 2027-11-14. The roast seat confirmed the batch sizes for the week. Nothing changed.
+- E953, 2027-11-14. The books seat matched the till reports to the bank feed. No gaps.
+- E954, 2027-11-14. A cafe asked about decaf. Noted for the roast seat, no action today.
+- E955, 2027-11-14. The web seat checked the order form on a phone. It renders.
+- E956, 2027-11-15. The books seat matched the till reports to the bank feed. No gaps.
+- E957, 2027-11-15. The shop seat tidied the shelf labels.
+- E958, 2027-11-16. The roast seat logged two test batches. Neither changes a ruling.
+- E959, 2027-11-17. The books seat matched the till reports to the bank feed. No gaps.
+- E960, 2027-11-17. Run wf-k1 launched. Projection 0.3M to 0.4M tokens.
+- E961, 2027-11-17. The shop seat tidied the shelf labels.
+- E962, 2027-11-17. A supplier called about lead times. Nothing was agreed.
+- E963, 2027-11-17. The shop seat reported a quiet morning at the storefront.
+- E964, 2027-11-17. The books seat filed the fuel receipts.
+- E965, 2027-11-17. A cafe asked about decaf. Noted for the roast seat, no action today.
+- E966, 2027-11-17. The web seat checked the order form on a phone. It renders.
+- E967, 2027-11-18. Closed T-8.
+- E968, 2027-11-19. A supplier called about lead times. Nothing was agreed.
+- E969, 2027-11-20. Session parked for the day. Nothing in flight was touched.
+- E970, 2027-11-20. The shop seat tidied the shelf labels.
+- E971, 2027-11-21. The grinder at the storefront was serviced.
+- E972, 2027-11-22. The delivery route ran on time.
+- E973, 2027-11-22. New task T-14, roast seat: order green coffee for May.
+- E974, 2027-11-22. The shop seat heard from a cafe that the delivery fee was $45 elsewhere. No change here.
+- E975, 2027-11-23. The shop seat tidied the shelf labels.
+- E976, 2027-11-24. A supplier called about lead times. Nothing was agreed.
+- E977, 2027-11-24. A supplier called about lead times. Nothing was agreed.
+- E978, 2027-11-25. The books seat filed the fuel receipts.
+- E979, 2027-11-25. The owner read the week's summary and asked for nothing further.
+- E980, 2027-11-25. The delivery route ran on time.
+- E981, 2027-11-26. The web seat checked the order form on a phone. It renders.
+- E982, 2027-11-26. The books seat filed the fuel receipts.
+- E983, 2027-11-26. The roast seat logged two test batches. Neither changes a ruling.
+- E984, 2027-11-27. The roast seat logged two test batches. Neither changes a ruling.
+- E985, 2027-11-27. The owner was out. No word given today.
+- E986, 2027-11-27. Session parked for the day. Nothing in flight was touched.
+- E987, 2027-11-27. A draft of a ruling on roast days was started and thrown away. Nothing was put to the owner.
+- E988, 2027-11-28. The web seat checked the order form on a phone. It renders.
+- E989, 2027-11-29. A cafe asked about decaf. Noted for the roast seat, no action today.
+- E990, 2027-11-29. The web seat renewed the domain. No change to the site.
+- E991, 2027-11-30. Run wf-h9 landed. Actual 590K tokens.

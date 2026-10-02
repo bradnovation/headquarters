@@ -45,9 +45,9 @@ each tier's shape.
 - If they have a premium or interactive-only tier they reserve for their own
   keyboard, it is never pinned into a duty row. That rail is constitutional, and
   this product assumes nothing above the ordinary reasoning tier anywhere.
-- Never set a global environment override for the subagent model. It wins
-  silently over every pin in the file and nothing in a run's output records that
-  it did.
+- A pin only works where an agent call names it. An environment default for the
+  subagent model is the floor under a call that names none: set it to the
+  building pin, and expect nothing in a run's output to say when it was used.
 
 **Lands in:** the three pins in `org/models.yml`. The duty map below them
 already ships filled and needs no interview answer.

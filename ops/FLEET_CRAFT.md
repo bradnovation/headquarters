@@ -58,9 +58,10 @@ in a form you can refuse.
 
 **The building tier is the default that figure one is built on.** Builders,
 drafters, researchers, verifiers, and judges all run at the building tier unless a
-role is explicitly boosted. The reasoning tier costs roughly five times as much per
-token, so a fleet whose roles get pinned up piece by piece can burn a week's meter
-in two days with no more work actually done.
+role is explicitly boosted. The reasoning tier costs a multiple of the building
+tier per token (how large depends on the two models pinned; read it off your own
+price table, not from memory), so a fleet whose roles get pinned up piece by piece
+can run a week's meter out early with no more work actually done.
 
 1. **Projected tokens.** Derived, not asserted: agents multiplied by expected passes
    multiplied by expected output size per agent, plus the orchestrator's own

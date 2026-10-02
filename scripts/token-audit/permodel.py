@@ -1,18 +1,20 @@
 #!/usr/bin/env python3
 # permodel.py
 # <!-- file-class: DOCTRINE -->
-"""Priced token totals by model family and chain (main vs subagent).
+"""Priced token totals by price-table row and chain (main vs subagent).
 
 Read-only over ``~/.claude/projects/<project-dir>/**/*.jsonl``. Reads usage
 and structural metadata only - never message text: the fields this script
 looks at are ``type``, ``timestamp``, ``sessionId``, ``isSidechain``, and
 ``message.id`` / ``message.model`` / ``message.usage``.
 
-Every assistant turn in the window is sorted into a model family (see
+Every assistant turn in the window is sorted into the price-table row its
+model name matches (a family, or a build priced apart from its family - see
 prices.py) and a chain - "sub" if the record's own isSidechain flag is set or
 its transcript file's path contains "/subagents/" (the on-disk layout Claude
 Code subagent runs use), "main" otherwise - then priced against the table in
-prices.py (or your own override file, via --prices). The window defaults to
+prices.py (or your own override file, via --prices). Cache writes are priced
+by the lifetime each record states (5-minute or 1-hour). The window defaults to
 the last 21 days; pass --since/--until for any other range, and --projects to
 limit to project directories whose raw name contains a given substring.
 
@@ -35,7 +37,7 @@ from _common import (
     resolve_window,
     window_label,
 )
-from prices import load_price_table, model_bucket, price_turn
+from prices import load_price_table, price_key, price_turn, split_cache_writes
 
 
 def iter_jsonl_files(projects_dir, projects_filter):
@@ -45,10 +47,14 @@ def iter_jsonl_files(projects_dir, projects_filter):
             yield fpath
 
 
-def build_aggregates(projects_dir, since_dt, until_dt, projects_filter):
-    # (bucket, chain) -> [turns, input, cache_creation, cache_read, output]
-    agg = collections.defaultdict(lambda: [0, 0, 0, 0, 0])
-    seen = set()
+def build_aggregates(projects_dir, since_dt, until_dt, projects_filter, table):
+    # (price row, chain) -> [turns, input, 1-hour cache writes, cache_read, output, 5-minute cache writes]
+    agg = collections.defaultdict(lambda: [0, 0, 0, 0, 0, 0])
+    # The harness writes one line for each content block of a reply, and the
+    # output count grows from one line to the next. Keep, per message, the line
+    # with the largest count; the first line alone understates output.
+    best = {}
+    loose = []
     for fpath in iter_jsonl_files(projects_dir, projects_filter):
         try:
             fh = open(fpath, "r", errors="replace")
@@ -71,17 +77,24 @@ def build_aggregates(projects_dir, since_dt, until_dt, projects_filter):
                     continue
                 if ts < since_dt or ts >= until_dt:
                     continue
-                key = (d.get("sessionId"), message.get("id"))
-                if key in seen:
-                    continue
-                seen.add(key)
                 chain = "sub" if (d.get("isSidechain") or "/subagents/" in fpath) else "main"
-                a = agg[(model_bucket(message.get("model")), chain)]
-                a[0] += 1
-                a[1] += usage.get("input_tokens", 0) or 0
-                a[2] += usage.get("cache_creation_input_tokens", 0) or 0
-                a[3] += usage.get("cache_read_input_tokens", 0) or 0
-                a[4] += usage.get("output_tokens", 0) or 0
+                turn = (message.get("model"), chain, usage)
+                if message.get("id") is None:
+                    loose.append(turn)
+                    continue
+                key = (d.get("sessionId"), message.get("id"))
+                had = best.get(key)
+                if had is None or (usage.get("output_tokens", 0) or 0) > (had[2].get("output_tokens", 0) or 0):
+                    best[key] = turn
+    for model, chain, usage in list(best.values()) + loose:
+        a = agg[(price_key(model, table), chain)]
+        five_minute, one_hour = split_cache_writes(usage)
+        a[0] += 1
+        a[1] += usage.get("input_tokens", 0) or 0
+        a[2] += one_hour
+        a[5] += five_minute
+        a[3] += usage.get("cache_read_input_tokens", 0) or 0
+        a[4] += usage.get("output_tokens", 0) or 0
     return agg
 
 
@@ -100,17 +113,18 @@ def main():
     since_dt, until_dt = resolve_window(args)
     table, other = load_price_table(args.prices)
 
-    agg = build_aggregates(projects_dir, since_dt, until_dt, args.projects)
+    agg = build_aggregates(projects_dir, since_dt, until_dt, args.projects, table)
 
-    print(f'{"model":7s} {"chain":5s} {"turns":>7s} {"in_M":>6s} {"ccreate_M":>10s} '
+    print(f'{"model":9s} {"chain":5s} {"turns":>7s} {"in_M":>6s} {"ccreate_M":>10s} '
           f'{"cread_M":>9s} {"out_M":>7s} | {"$in":>5s} {"$write":>8s} {"$read":>7s} {"$out":>7s} {"$total":>7s}')
 
     T = collections.Counter()
     unpriced = set()
-    for (bucket, chain), (n, i, cc, cr, o) in sorted(
-        agg.items(), key=lambda kv: -(kv[1][2] * 2 + kv[1][3] * 0.1)
+    for (bucket, chain), (n, i, cc, cr, o, cc5) in sorted(
+        agg.items(), key=lambda kv: -(kv[1][2] * 2 + kv[1][5] * 1.25 + kv[1][3] * 0.1)
     ):
-        d_in, d_cc, d_cr, d_out, known = price_turn(bucket, i, cc, cr, o, table, other)
+        d_in, d_cc, d_cr, d_out, known = price_turn(
+            bucket, i, cc, cr, o, table, other, cache_creation_5m_tokens=cc5)
         if not known:
             unpriced.add(bucket)
         tot = d_in + d_cc + d_cr + d_out
@@ -120,7 +134,7 @@ def main():
         T["out"] += d_out
         T["tot"] += tot
         T["turns"] += n
-        print(f'{bucket:7s} {chain:5s} {n:7d} {i/1e6:6.2f} {cc/1e6:10.1f} {cr/1e6:9.0f} {o/1e6:7.2f} '
+        print(f'{bucket:9s} {chain:5s} {n:7d} {i/1e6:6.2f} {(cc + cc5)/1e6:10.1f} {cr/1e6:9.0f} {o/1e6:7.2f} '
               f'| {d_in:5.0f} {d_cc:8.0f} {d_cr:7.0f} {d_out:7.0f} {tot:7.0f}')
 
     days = max((until_dt - since_dt).days, 1)
@@ -129,7 +143,7 @@ def main():
           f'cache-write ${T["cc"]:.0f}  cache-read ${T["cr"]:.0f}  output ${T["out"]:.0f}  '
           f'= ${T["tot"]:.0f}  (~${T["tot"]/days:.0f}/day)')
     if unpriced:
-        print(f'WARNING: unpriced model bucket(s), priced at the "other" fallback: {", ".join(sorted(unpriced))}')
+        print(f'WARNING: model(s) with no row in the price table, priced at the "other" fallback: {", ".join(sorted(unpriced))}')
     if args.projects:
         print(f'project filter applied: {args.projects!r}')
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # usage-meter-tally.py
 # <!-- file-class: DOCTRINE -->
-"""Read-only tally of recorded API usage, by week, model family, and lane.
+"""Read-only tally of recorded API usage, by week, model, and lane.
 
 This script never writes anything and never calls out to a network. It reads
 the local Claude Code transcript files under ~/.claude/projects/**/*.jsonl
@@ -17,18 +17,29 @@ copy of a given id carries the largest output_tokens, on the reasoning that a
 partial write undercounts and a complete write never shrinks a prior one.
 
 Usage is grouped into week windows on a configurable boundary (see the
-constants below), then broken out two ways inside each week: by model family
-(the model name with its date suffix stripped) and by lane. Lane is decided
+constants below), then broken out two ways inside each week: by price-table
+row (a model family, or a build priced apart from its family) and by lane. Lane is decided
 purely from the path a transcript file lives at: a file whose path contains
 "/subagents/" is counted as the subagents lane; everything else is counted as
 the main keyboard lane. That split exists because the two lanes tend to carry
 very different token shapes, and folding them into one number hides which
 one actually moved.
 
-Every period is also priced against the list-price table below, so that two
+Every period is also priced against the list-price table in
+token-audit/prices.py, the one price table this repository keeps, so that two
 weeks compare on one scale even when the mix of models or the mix of lanes
-between them changed. The price table is a set of constants you maintain
-yourself; it is never fetched or inferred from anything in this repository.
+between them changed. That table is a set of constants you maintain yourself;
+it is never fetched from a network. Cache writes are priced by the lifetime
+each record states (5-minute or 1-hour) and cache reads at each row's own
+multiplier. A model the table has no row for is flagged and priced at zero,
+never priced as some other model.
+
+Releases of this script up to 0.3.1 carried a price table of their own: one
+rate per family, taken from list prices that had since been cut. It put the reasoning family at five
+times the building family when the list ratio between the models actually
+in use was about half that, and any ratio read off the old output between
+those two families was overstated by the same factor. One table, in one
+file, is the cure; re-read it against the vendor's list on every release.
 
 Read the ratios, not the absolute total. A subscription plan's own metering
 almost never charges strictly per token the way this script's price table
@@ -46,6 +57,9 @@ import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent / "token-audit"))
+import prices  # noqa: E402 - the one price table (token-audit/prices.py)
+
 try:
     from zoneinfo import ZoneInfo
 except ImportError:  # pragma: no cover - stdlib fallback for very old builds
@@ -53,7 +67,8 @@ except ImportError:  # pragma: no cover - stdlib fallback for very old builds
 
 # --------------------------------------------------------------------------
 # CONSTANTS - edit these to match your own setup. Nothing here is read from
-# the environment or from any other file in this repository.
+# the environment. The price table is the one thing kept elsewhere: it lives
+# in token-audit/prices.py, shared with every other script that prices tokens.
 # --------------------------------------------------------------------------
 
 # Where to look for transcripts. This is the standard location; change it if
@@ -75,54 +90,6 @@ LOCAL_TIMEZONE_NAME = "America/New_York"
 WEEK_BOUNDARY_WEEKDAY = 0
 WEEK_BOUNDARY_HOUR = 0
 
-# Above this many input tokens (including cache-read and cache-creation
-# tokens) in a single record, some providers charge a higher long-context
-# rate. Set to None to disable the long-context tier entirely and always
-# price at the base rate.
-LONG_CONTEXT_THRESHOLD_TOKENS = 200_000
-
-# List-price table, in currency units per token (not per million tokens), by
-# model family. "family" is the model name with any trailing date or build
-# suffix stripped (see model_family() below). Fill in your own provider's
-# published list price for each family you actually see in your transcripts;
-# an unrecognized family is priced at UNKNOWN_FAMILY_PRICE and flagged in the
-# printed table so it is never silently mispriced as something else.
-#
-# Each entry is a dict of per-token rates. The "long_" rates are used only
-# when LONG_CONTEXT_THRESHOLD_TOKENS is set and a record's input tokens
-# exceed it; omit them (or leave the threshold as None) if your provider
-# does not price a long-context tier.
-PRICE_TABLE = {
-    "opus": {
-        "input": 15.00 / 1_000_000,
-        "cache_write": 18.75 / 1_000_000,
-        "cache_read": 1.50 / 1_000_000,
-        "output": 75.00 / 1_000_000,
-    },
-    "sonnet": {
-        "input": 3.00 / 1_000_000,
-        "cache_write": 3.75 / 1_000_000,
-        "cache_read": 0.30 / 1_000_000,
-        "output": 15.00 / 1_000_000,
-        "long_input": 6.00 / 1_000_000,
-        "long_cache_write": 7.50 / 1_000_000,
-        "long_cache_read": 0.60 / 1_000_000,
-        "long_output": 22.50 / 1_000_000,
-    },
-    "haiku": {
-        "input": 0.80 / 1_000_000,
-        "cache_write": 1.00 / 1_000_000,
-        "cache_read": 0.08 / 1_000_000,
-        "output": 4.00 / 1_000_000,
-    },
-}
-UNKNOWN_FAMILY_PRICE = {
-    "input": 0.0,
-    "cache_write": 0.0,
-    "cache_read": 0.0,
-    "output": 0.0,
-}
-
 # --------------------------------------------------------------------------
 # End of constants.
 # --------------------------------------------------------------------------
@@ -137,19 +104,18 @@ def local_tz():
     return timezone.utc
 
 
-def model_family(model_name):
-    """Strip a trailing date or build suffix off a model name.
+PRICE_TABLE, OTHER_PRICE = prices.load_price_table()
 
-    "claude-sonnet-5-20260101" and "claude-sonnet-4-5" both fold to
-    "sonnet"; anything that matches none of the known family words is
-    returned lowercased and unchanged, so it still groups consistently and
-    still shows up (priced at UNKNOWN_FAMILY_PRICE) rather than vanishing.
+
+def model_row(model_name):
+    """The price-table row a model name falls under (see prices.price_key()).
+
+    A name the table has no row for is returned lowercased and unchanged, so
+    it still groups consistently and still shows up, flagged and unpriced,
+    rather than vanishing or being priced as a model it is not.
     """
-    name = (model_name or "unknown").lower()
-    for family in ("opus", "sonnet", "haiku"):
-        if family in name:
-            return family
-    return name
+    key = prices.price_key(model_name, PRICE_TABLE)
+    return key if key != "other" else (model_name or "unknown").lower()
 
 
 def lane_for_path(path):
@@ -245,6 +211,7 @@ def extract_usage_row(path, record):
         "lane": lane_for_path(path),
         "input_tokens": as_int(usage.get("input_tokens")),
         "cache_creation_input_tokens": as_int(usage.get("cache_creation_input_tokens")),
+        "cache_write_split": prices.split_cache_writes(usage),
         "cache_read_input_tokens": as_int(usage.get("cache_read_input_tokens")),
         "output_tokens": as_int(usage.get("output_tokens")),
     }
@@ -261,32 +228,17 @@ def dedupe_by_message_id(rows):
 
 
 def price_row(row):
-    family = model_family(row["model"])
-    table = PRICE_TABLE.get(family, UNKNOWN_FAMILY_PRICE)
-
-    total_input_context = (
-        row["input_tokens"]
-        + row["cache_creation_input_tokens"]
-        + row["cache_read_input_tokens"]
+    """Return (list cost, known). A model with no row costs 0 here and is flagged."""
+    key = prices.price_key(row["model"], PRICE_TABLE)
+    if key == "other":
+        return 0.0, False
+    five_minute, one_hour = row["cache_write_split"]
+    d_in, d_cc, d_cr, d_out, _ = prices.price_turn(
+        key, row["input_tokens"], one_hour, row["cache_read_input_tokens"],
+        row["output_tokens"], PRICE_TABLE, OTHER_PRICE,
+        cache_creation_5m_tokens=five_minute,
     )
-    use_long = (
-        LONG_CONTEXT_THRESHOLD_TOKENS is not None
-        and total_input_context > LONG_CONTEXT_THRESHOLD_TOKENS
-    )
-
-    def rate(base_key):
-        long_key = "long_" + base_key
-        if use_long and long_key in table:
-            return table[long_key]
-        return table.get(base_key, 0.0)
-
-    cost = (
-        row["input_tokens"] * rate("input")
-        + row["cache_creation_input_tokens"] * rate("cache_write")
-        + row["cache_read_input_tokens"] * rate("cache_read")
-        + row["output_tokens"] * rate("output")
-    )
-    return cost, family in PRICE_TABLE
+    return d_in + d_cc + d_cr + d_out, True
 
 
 def format_week_label(start_dt):
@@ -322,7 +274,7 @@ def main():
 
     for row in rows:
         wk = week_start(row["timestamp"], tz)
-        family = model_family(row["model"])
+        family = model_row(row["model"])
         lane = row["lane"]
         cost, known = price_row(row)
         if not known:
@@ -353,13 +305,13 @@ def main():
         WEEK_BOUNDARY_WEEKDAY, WEEK_BOUNDARY_HOUR, LOCAL_TIMEZONE_NAME
     ))
     if unknown_families:
-        print("WARNING: unpriced model families seen (priced at 0): {}".format(
+        print("WARNING: models with no row in the price table (priced at 0): {}".format(
             ", ".join(sorted(unknown_families))
         ))
     print()
 
     header = "{:<28} {:<10} {:<10} {:>10} {:>10} {:>12} {:>10} {:>12}".format(
-        "week", "family", "lane", "input", "output", "cache_read", "records", "list_cost"
+        "week", "model", "lane", "input", "output", "cache_read", "records", "list_cost"
     )
     print(header)
     print("-" * len(header))
