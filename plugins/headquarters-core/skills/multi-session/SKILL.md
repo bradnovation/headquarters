@@ -162,6 +162,23 @@ deciding to send the wake.
 ask, a status answer, or a pointer to where the detail actually lives
 (section 17) - never the detail itself, pasted inline.
 
+**Seats talk to each other directly.** When one seat needs a fact, a file or a
+handover from another, it asks that seat. The coordinating session is not a relay
+station: passing messages through it doubles the wakes, puts a paraphrase between
+two parties who could have read each other's words, and stops both when it is
+busy. What the coordinating session needs is the outcome, and it reads that from
+their records. Two kinds of message still go through it: a question only the
+operator can answer, and a disagreement the two seats could not settle.
+
+**No seat manages another's budget.** The operator's usage figures stay out of
+messages between seats. A seat told that the pool is running low starts cutting
+corners on work it was given in full. Whoever launches the work sizes it; if the
+pool cannot carry it, that is the operator's decision, before the launch.
+
+**A legal, tax or contract question goes to the counsel function,** wherever it
+came up. A seat that answers it alone, or writes "counsel's read" over its own
+opinion, has made a finding nobody qualified has made.
+
 ## 17. Pointer, not copy
 
 Seat rulings, projections, and actuals get recorded once, by the seat whose
@@ -175,6 +192,13 @@ authority for its own number. Re-narrating a number is not a neutral act:
 every re-narration is a chance for the paraphrase to drift from what actually
 happened, and it is a write that did not need to happen, on top of a peer
 record that already exists and already says it correctly.
+
+**One exception, and it has a fixed place.** A project map
+(`ops/templates/PROJECT-MAP.md`) states another project's position in this
+repository's own words, because a coordinating session cannot advise on a business
+it only holds pointers to. It is written once, in one file, with the time of the
+reading at the top, and it loses to the project's own ledger wherever the two
+differ. Everything outside that file still points.
 
 ## 18. Durability commits for a running record, batched
 

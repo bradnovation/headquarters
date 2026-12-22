@@ -128,7 +128,11 @@ drift's rough size as noise.
 matches none of its rows) and `price_key()`, which picks the row a model
 name prices at: the longest key the name contains. A family row (`opus`)
 prices every build of that family that has no row of its own; a build row
-(`opus-5-5`) prices one release whose list rate differs from its family's.
+(`opus-5-6`) prices one release whose list rate differs from its family's.
+A long-prompt row (`haiku-5-5:long`) prices the single requests whose whole
+prompt, cached part included, is over the row's `over_prompt_tokens`; the caller
+passes `price_key()` the size of each request, because the line is drawn per
+request and a total of many small ones must not cross it.
 `model_bucket()` is the display grouping by family and prices nothing.
 `permodel.py`, `scripts/usage-meter-tally.py` and
 `scripts/model-pin-fixture/usage.py` all price from this file; run
@@ -152,10 +156,11 @@ made up to show the shape, not anyone's rate):
 }
 ```
 
-Two things an override does not do. It reaches only the row it names: new
+Three things an override does not do. It reaches only the row it names: new
 figures on the family row `opus` leave a build with a row of its own
 (`opus-5-5`) priced exactly as before, because a model prices at the
-longest key its name contains. And `--prices` is a flag of `permodel.py`
+longest key its name contains. For the same reason new figures on `haiku-5-5`
+leave `haiku-5-5:long` alone; name both to move both. And `--prices` is a flag of `permodel.py`
 alone: `scripts/usage-meter-tally.py` and
 `scripts/model-pin-fixture/usage.py` have no such flag and always read the
 default table. Rates that all three should share go into `prices.py`

@@ -1,0 +1,49 @@
+{
+  "headline": "Tuesday: two answers unblock the April menu",
+  "refreshed": "2027-03-16 08:20",
+  "waiting": [
+    {
+      "id": "W-4",
+      "title": "Pick the oat milk supplier",
+      "urgency": "now",
+      "minutes": 10,
+      "detail": "Two samples are in the fridge at the counter. The menu prints on Friday and names the brand.",
+      "path": "/path/to/headquarters/missions/cafe/april-menu/OPTIONS.md"
+    },
+    {
+      "id": "W-5",
+      "title": "Read the April menu one last time",
+      "urgency": "soon",
+      "minutes": 15,
+      "after": ["W-4"],
+      "detail": "The French is final. Only the prices column is new since your last read."
+    },
+    {
+      "id": "W-2",
+      "title": "Decide whether the Saturday stall runs in July",
+      "urgency": "later",
+      "minutes": 20,
+      "detail": "The market needs an answer by the end of May. The staff's recommendation is yes, with one person instead of two."
+    }
+  ],
+  "upcoming": [
+    { "date": "2027-03-19", "title": "Menu goes to the printer" },
+    { "date": "2027-03-23", "time": "10:00", "title": "Grinder service at the storefront" }
+  ],
+  "projects": [
+    {
+      "name": "Cafe",
+      "stands": "The April menu is written in both languages and waits on one supplier.",
+      "next": ["Supplier picked", "Final read", "Printer on Friday"],
+      "last_seen": "2027-03-16"
+    },
+    {
+      "name": "Wholesale roasting",
+      "stands": "Three accounts are active. The fourth asked for a sample and has not been sent one.",
+      "next": ["Sample bag for the fourth account"],
+      "last_seen": "2027-03-12"
+    }
+  ],
+  "drifting": ["The fourth wholesale account has waited nine days for a sample."],
+  "not_covered": ["The roastery's own notes were not read this morning."]
+}

@@ -80,7 +80,7 @@ anything.
 governing figure; `ledgers/SPEND.md` is where each run is projected and
 reconciled against it afterward.
 
-**If deferred:** the line stays `[UNSET]`, router item 4 declines and says why,
+**If deferred:** the line stays `[UNSET]`, router item 5 declines and says why,
 and the item goes on the open list. This is a fully supported state, not a
 half-finished setup.
 

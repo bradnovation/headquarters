@@ -41,7 +41,9 @@ Add a row the day you re-pin a tier to a newly released model. A model with
 no row runs at its own vendor default, which can be lower than the model it
 replaced (Opus 5.5 ships at `medium` where Opus 5 shipped at `high`), and a
 per-model level you saved for the old model does not carry over to the new
-one. The block above pins `claude-opus-5-5` for exactly that reason.
+one. The block above pins `claude-opus-5-6` for exactly that reason, and its key
+is the exact release: the row written for the release before it does nothing for
+this one.
 
 **A note on `maxEffortLevel`, not shipped here.** If you want a hard ceiling
 a session cannot exceed even from `/effort` or a subagent's own frontmatter,

@@ -4,28 +4,28 @@ This repo ships Claude Code plugins under `plugins/<name>/`, each a
 self-contained directory with its own `.claude-plugin/plugin.json`, and
 whatever mix of `skills/`, `hooks/`, `scripts/`, etc. it needs. Plugins here
 are optional add-ons layered on top of the headquarters staff-and-doctrine
-files — nothing in the core repo depends on any of them being enabled.
+files - nothing in the core repo depends on any of them being enabled.
 
 Currently shipped:
 
-- **`local-lane`** — a local-model safety lane for Apple Silicon: a
+- **`local-lane`** - a local-model safety lane for Apple Silicon: a
   PreToolUse hook that refuses commands which would load a local model
   (`ollama run`, etc.) until three memory rails are confirmed sound, plus a
   `local-model-rails` skill documenting the rails and how to restore them.
   **Optional.** Operators who don't run local models never enable it and
-  never see it — the hook only fires on `Bash` commands, and it exits
+  never see it - the hook only fires on `Bash` commands, and it exits
   immediately (no-op) on any command it doesn't recognize as a model-load.
 
-- **`headquarters-core`** — this template's own operating doctrine, packaged
+- **`headquarters-core`** - this template's own operating doctrine, packaged
   as a plugin: invoke-loaded skills, a `worker` subagent for delegated
   building-tier work, and a PreToolUse hook that asks before a session fans
-  out past its subagent cap. Skills land here as they're validated; the
-  `skills/` directory ships empty until then.
+  out past its subagent cap. `CLAUDE.md`'s router names the skill for each
+  kind of work.
 
 ## Enabling a plugin from this repo
 
 There are three ways to turn a plugin on. None of them require anyone else's
-opt-in — each operator or project chooses independently.
+opt-in - each operator or project chooses independently.
 
 ### (a) In-repo, automatic when this repo is your working directory
 
@@ -46,13 +46,13 @@ cp -r plugins/local-lane .claude/skills/local-lane
 than something you typed yourself, Claude Code only loads a project-scope
 `@skills-dir` plugin after you've accepted the workspace trust dialog for
 this folder. Trusting a parent directory doesn't count, and neither does
-running in `-p`/non-interactive mode — you (or whoever clones this repo)
+running in `-p`/non-interactive mode - you (or whoever clones this repo)
 need to trust this specific folder in an interactive session first. This is
 the same gate that governs project-level allow rules in
 `.claude/settings.json`, and it's why a cloned repo can't silently run hooks
 or MCP servers on your machine without you seeing and accepting it once.
 
-Launch Claude Code from the repo root for this to take effect — a
+Launch Claude Code from the repo root for this to take effect - a
 project-scope `@skills-dir` plugin loads only from the `.claude/skills/` of
 the session's primary working directory; it does not walk up from a
 subdirectory to find one at the repo root.
@@ -94,16 +94,16 @@ per-scope enable/disable) rather than a hand-placed symlink.
 
 ## Live-reload notes
 
-- Edits to a `SKILL.md` take effect immediately in the current session —
+- Edits to a `SKILL.md` take effect immediately in the current session -
   no reload needed.
-- Edits to anything else — `hooks/`, `.mcp.json`, `agents/`,
-  `output-styles/` — need `/reload-plugins` (or a session restart) to take
+- Edits to anything else - `hooks/`, `.mcp.json`, `agents/`,
+  `output-styles/` - need `/reload-plugins` (or a session restart) to take
   effect, whichever install route you used.
 
 ## local-lane is optional
 
 Nothing in this repo requires `local-lane`. If you don't run local models
 (Ollama, LM Studio, etc.) on your machine, there's no reason to enable it,
-and if you never enable it, you never see it — no hook fires, no skill
+and if you never enable it, you never see it - no hook fires, no skill
 loads, no prompt changes. It exists for operators who do run local models
 on memory-constrained hardware and want the load-time safety check.

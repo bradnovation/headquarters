@@ -234,5 +234,12 @@ duties:
 #    usually obvious; a reasoning-tier drift is the one worth checking by hand.
 # 4. Edit the pin above, and give the new model its effort row in your
 #    settings in the same sitting (see the re-fill note above the pins).
+#    Pin the exact release, not the family name. A family name moves to the
+#    vendor's next release on the vendor's date, so the file can say one model
+#    while the calls run another, and nothing in either place shows it.
+#    Do not lower the effort to save money without measuring it. In one run of
+#    the fixture, on one vendor's building tier, the low setting scored
+#    the same as the medium one and cost more. One run on one day proves
+#    little about your own work, which is the reason to run it yourself.
 # 5. Commit the change, in this repository only, with whatever authorship
 #    record your own session discipline uses.

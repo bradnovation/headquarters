@@ -27,3 +27,6 @@ vault/*
 # session-local harness state, not organization state
 .claude/settings.local.json
 .claude/scheduled_tasks.lock
+
+# the operator's board is rebuilt from registers/BOARD.json (ops/BOARD.md)
+registers/BOARD.html

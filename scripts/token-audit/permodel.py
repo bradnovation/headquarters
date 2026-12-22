@@ -37,7 +37,7 @@ from _common import (
     resolve_window,
     window_label,
 )
-from prices import load_price_table, price_key, price_turn, split_cache_writes
+from prices import load_price_table, price_key, price_turn, prompt_tokens, split_cache_writes
 
 
 def iter_jsonl_files(projects_dir, projects_filter):
@@ -87,7 +87,7 @@ def build_aggregates(projects_dir, since_dt, until_dt, projects_filter, table):
                 if had is None or (usage.get("output_tokens", 0) or 0) > (had[2].get("output_tokens", 0) or 0):
                     best[key] = turn
     for model, chain, usage in list(best.values()) + loose:
-        a = agg[(price_key(model, table), chain)]
+        a = agg[(price_key(model, table, prompt_tokens(usage)), chain)]
         five_minute, one_hour = split_cache_writes(usage)
         a[0] += 1
         a[1] += usage.get("input_tokens", 0) or 0
@@ -115,7 +115,7 @@ def main():
 
     agg = build_aggregates(projects_dir, since_dt, until_dt, args.projects, table)
 
-    print(f'{"model":9s} {"chain":5s} {"turns":>7s} {"in_M":>6s} {"ccreate_M":>10s} '
+    print(f'{"model":14s} {"chain":5s} {"turns":>7s} {"in_M":>6s} {"ccreate_M":>10s} '
           f'{"cread_M":>9s} {"out_M":>7s} | {"$in":>5s} {"$write":>8s} {"$read":>7s} {"$out":>7s} {"$total":>7s}')
 
     T = collections.Counter()
@@ -134,7 +134,7 @@ def main():
         T["out"] += d_out
         T["tot"] += tot
         T["turns"] += n
-        print(f'{bucket:9s} {chain:5s} {n:7d} {i/1e6:6.2f} {(cc + cc5)/1e6:10.1f} {cr/1e6:9.0f} {o/1e6:7.2f} '
+        print(f'{bucket:14s} {chain:5s} {n:7d} {i/1e6:6.2f} {(cc + cc5)/1e6:10.1f} {cr/1e6:9.0f} {o/1e6:7.2f} '
               f'| {d_in:5.0f} {d_cc:8.0f} {d_cr:7.0f} {d_out:7.0f} {tot:7.0f}')
 
     days = max((until_dt - since_dt).days, 1)

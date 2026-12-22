@@ -107,14 +107,14 @@ def local_tz():
 PRICE_TABLE, OTHER_PRICE = prices.load_price_table()
 
 
-def model_row(model_name):
+def model_row(model_name, prompt=0):
     """The price-table row a model name falls under (see prices.price_key()).
 
     A name the table has no row for is returned lowercased and unchanged, so
     it still groups consistently and still shows up, flagged and unpriced,
     rather than vanishing or being priced as a model it is not.
     """
-    key = prices.price_key(model_name, PRICE_TABLE)
+    key = prices.price_key(model_name, PRICE_TABLE, prompt)
     return key if key != "other" else (model_name or "unknown").lower()
 
 
@@ -211,6 +211,7 @@ def extract_usage_row(path, record):
         "lane": lane_for_path(path),
         "input_tokens": as_int(usage.get("input_tokens")),
         "cache_creation_input_tokens": as_int(usage.get("cache_creation_input_tokens")),
+        "prompt_tokens": prices.prompt_tokens(usage),
         "cache_write_split": prices.split_cache_writes(usage),
         "cache_read_input_tokens": as_int(usage.get("cache_read_input_tokens")),
         "output_tokens": as_int(usage.get("output_tokens")),
@@ -229,7 +230,7 @@ def dedupe_by_message_id(rows):
 
 def price_row(row):
     """Return (list cost, known). A model with no row costs 0 here and is flagged."""
-    key = prices.price_key(row["model"], PRICE_TABLE)
+    key = prices.price_key(row["model"], PRICE_TABLE, row["prompt_tokens"])
     if key == "other":
         return 0.0, False
     five_minute, one_hour = row["cache_write_split"]
@@ -274,7 +275,7 @@ def main():
 
     for row in rows:
         wk = week_start(row["timestamp"], tz)
-        family = model_row(row["model"])
+        family = model_row(row["model"], row["prompt_tokens"])
         lane = row["lane"]
         cost, known = price_row(row)
         if not known:

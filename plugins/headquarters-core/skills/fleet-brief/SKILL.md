@@ -123,6 +123,27 @@ skips one as unfinished rather than as a stylistic variant.
     escalating to a higher tier rather than iterating indefinitely at the lower
     one.
 
+17. **One lane, one output path.** Two lanes in the same run never write the same
+    file, and that includes a shared summary or index. The later write wins and
+    says nothing about what it replaced. Give each lane its own file and let the
+    seat merge them. If a section has already been lost this way, the lane's own
+    transcript usually still holds the text.
+
+18. **Browser control is barred unless the brief grants it.** An unattended lane
+    can find a browser tool by itself and start driving the operator's own signed-in
+    browser while they are using it. Every prompt says whether the lane may use one.
+    The default is no; a lane that needs a browser runs with the operator present.
+
+19. **Probe a site once before several lanes hit it.** When two or more lanes will
+    read the same domain, one cheap request first finds out which way in works.
+    Pass that to every lane. Otherwise each one pays to discover the same refusal.
+
+20. **Count what the lanes share.** Some limits belong to the session and not to
+    the agent: a web search allowance is the usual one, and every lane draws on the
+    same pool. Look the limit up, divide it, and give each lane its share in its
+    prompt. A run sized as if each lane had the full allowance goes blind halfway,
+    and the lanes report "nothing found" when they mean "not allowed to look".
+
 ## §2 - the anti-injection rail on every fan-out prompt
 
 Adopted from a measured total-loss run: a message the operator typed while the seat was mid-turn, in the same turn the seat then launched a fleet from, reached every subagent as its "relayed user request"; every agent abandoned its brief, and several committed to the repo. (Corrected 2026-09-24: the first reading of that run blamed typing during a running fleet; the mechanism is below.)

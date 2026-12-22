@@ -10,20 +10,27 @@ ends up reporting a tier as five times the price of another while a second
 script, reading the same transcripts, reports two and a half.
 
 A row is keyed by a short string matched as a substring of the model name.
-There are two kinds of row:
+There are three kinds of row:
 
 - a FAMILY row ("opus", "sonnet", ...) prices every build of that family that
   has no row of its own;
 - a BUILD row ("opus-5-5", ...) prices one release whose list rate differs
   from its family's. price_key() picks the longest key the model name
   contains, so a build row always wins over its family row.
+- a LONG-PROMPT row ("haiku-5-5:long") prices the requests of a build that
+  charges more once one request's whole prompt (ordinary input, cache writes
+  and cache reads together) passes the row's over_prompt_tokens. price_key()
+  returns it only when it is told the prompt size and the size is over the
+  line. The test is per request: ask it about each usage record on its own,
+  never about a sum of records, or a busy day of short requests prices as
+  one long one.
 
 Add a build row the day a release is priced differently from the family row
 above it. A family row left to stand for a newer, cheaper release overstates
 that release quietly, and every ratio read off the output moves with it.
 
 The default table holds list rates, in US dollars per million tokens, read
-on 2026-10-01. Each row carries:
+on 2026-12-22. Each row carries:
 
 - input: price per million ordinary input tokens.
 - output: price per million output tokens.
@@ -37,8 +44,8 @@ on 2026-10-01. Each row carries:
   release, because a wrong read multiplier moves a cache-heavy total more
   than a wrong output rate does.
 
-There is no long-context row: none of the models priced here charges a
-premium for a large window at list.
+One build here has a long-prompt row. No other model priced here charges
+more for a large prompt at list.
 
 These are constants you maintain, not a live price feed: nothing here is
 fetched from a network. Use --prices on permodel.py to point at your own
@@ -87,12 +94,56 @@ DEFAULT_PRICE_TABLE = {
         "cache_write_5m_multiplier": 1.25,
         "cache_read_multiplier": 0.025,
     },
+    "fable-5-2": {
+        "input": 8.0,
+        "output": 40.0,
+        "cache_write_multiplier": 2.0,
+        "cache_write_5m_multiplier": 1.25,
+        "cache_read_multiplier": 0.025,
+    },
     "opus-5-5": {
         "input": 4.0,
         "output": 20.0,
         "cache_write_multiplier": 2.0,
         "cache_write_5m_multiplier": 1.25,
         "cache_read_multiplier": 0.05,
+    },
+    "opus-5-6": {
+        "input": 4.0,
+        "output": 20.0,
+        "cache_write_multiplier": 2.0,
+        "cache_write_5m_multiplier": 1.25,
+        "cache_read_multiplier": 0.05,
+    },
+    "sonnet-5-5": {
+        "input": 2.0,
+        "output": 10.0,
+        "cache_write_multiplier": 2.0,
+        "cache_write_5m_multiplier": 1.25,
+        "cache_read_multiplier": 0.05,
+    },
+    "sonnet-5-6": {
+        "input": 2.0,
+        "output": 10.0,
+        "cache_write_multiplier": 2.0,
+        "cache_write_5m_multiplier": 1.25,
+        "cache_read_multiplier": 0.05,
+    },
+    "haiku-5-5": {
+        "input": 0.1,
+        "output": 0.5,
+        "cache_write_multiplier": 2.0,
+        "cache_write_5m_multiplier": 1.25,
+        "cache_read_multiplier": 0.1,
+    },
+    # ---- long-prompt rows: one request over the line, priced whole ---------
+    "haiku-5-5:long": {
+        "over_prompt_tokens": 100000,
+        "input": 0.5,
+        "output": 2.5,
+        "cache_write_multiplier": 2.0,
+        "cache_write_5m_multiplier": 1.25,
+        "cache_read_multiplier": 0.1,
     },
 }
 
@@ -123,8 +174,18 @@ def model_bucket(model_name):
     return "other"
 
 
-def price_key(model_name, table=None):
+def prompt_tokens(usage):
+    """The size of one request's prompt, cached tokens included."""
+    usage = usage or {}
+    return sum(int(usage.get(field, 0) or 0) for field in (
+        "input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens"))
+
+
+def price_key(model_name, table=None, prompt=0):
     """The table row a model name prices at: the longest key it contains.
+
+    `prompt` is one request's prompt_tokens(). It matters only for a build
+    with a long-prompt row, and only when the prompt is over that row's line.
 
     Returns "other" when the name contains no key, so an unknown model is
     never priced as a model it is not.
@@ -135,6 +196,9 @@ def price_key(model_name, table=None):
     for key in keys:
         if key in m and len(key) > len(best):
             best = key
+    long_row = keys.get(best + ":long") if best else None
+    if long_row and prompt > long_row.get("over_prompt_tokens", float("inf")):
+        return best + ":long"
     return best or "other"
 
 
@@ -222,7 +286,10 @@ def selfcheck():
     table, other = load_price_table()
     ok = True
     for name, want in (("claude-opus-5-5", "opus-5-5"), ("claude-opus-5", "opus"),
-                       ("claude-opus-4-8", "opus"), ("claude-sonnet-5-5", "sonnet"),
+                       ("claude-opus-4-8", "opus"), ("claude-sonnet-5-5", "sonnet-5-5"),
+                       ("claude-opus-5-6", "opus-5-6"), ("claude-sonnet-5-6", "sonnet-5-6"),
+                       ("claude-sonnet-5", "sonnet"), ("claude-haiku-5-5", "haiku-5-5"),
+                       ("claude-fable-5-2[1m]", "fable-5-2"),
                        ("claude-fable-5-1", "fable-5-1"), ("claude-fable-5", "fable"),
                        ("claude-haiku-4-5-20251001", "haiku"), ("some-new-model-9", "other")):
         if price_key(name, table) != want:
@@ -233,6 +300,19 @@ def selfcheck():
     if abs(sum(parts[:4]) - 37.20) > 1e-9 or not parts[4]:
         ok = False
         print("FAIL the opus-5-5 arithmetic: %s" % (parts,))
+    # the long-prompt line: at it, the ordinary row; one token over, the long one
+    at = {"input_tokens": 100000}
+    over = {"input_tokens": 1, "cache_read_input_tokens": 100000}
+    if (price_key("claude-haiku-5-5", table, prompt_tokens(at)) != "haiku-5-5"
+            or price_key("claude-haiku-5-5", table, prompt_tokens(over)) != "haiku-5-5:long"
+            or price_key("claude-opus-5-6", table, 900000) != "opus-5-6"):
+        ok = False
+        print("FAIL the long-prompt line")
+    # that second request: (1 x 0.50 + 100,000 x 0.05) per million
+    long_parts = price_turn("haiku-5-5:long", 1, 0, 100000, 0, table, other)
+    if abs(sum(long_parts[:4]) - (0.5 + 5000.0) / 1e6) > 1e-12:
+        ok = False
+        print("FAIL the long-prompt arithmetic: %s" % (long_parts,))
     if price_turn("other", 1, 1, 1, 1, table, other)[4]:
         ok = False
         print("FAIL an unknown model was reported as priced")
@@ -248,10 +328,10 @@ def selfcheck():
 if __name__ == "__main__":
     import sys
 
-    print("%-10s %7s %7s %10s %10s %10s   ($ per million tokens)" % (
+    print("%-14s %7s %7s %10s %10s %10s   ($ per million tokens)" % (
         "row", "input", "output", "cache read", "5m write", "1h write"))
     for _key, _r in DEFAULT_PRICE_TABLE.items():
-        print("%-10s %7g %7g %10g %10g %10g" % (
+        print("%-14s %7g %7g %10g %10g %10g" % (
             _key, _r["input"], _r["output"], _r["input"] * _r["cache_read_multiplier"],
             _r["input"] * _r["cache_write_5m_multiplier"], _r["input"] * _r["cache_write_multiplier"]))
     sys.exit(selfcheck())

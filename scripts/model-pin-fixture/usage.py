@@ -49,7 +49,7 @@ def cost(records):
         models.add(model or "?")
         turns += 1
         i, cr, out, five, hour = i + ui, cr + ucr, out + uout, five + f, hour + h
-        key = prices.price_key(model, TABLE)
+        key = prices.price_key(model, TABLE, prices.prompt_tokens(u))
         if key == "other":
             dollars = None
         elif dollars is not None:

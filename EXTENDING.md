@@ -133,7 +133,7 @@ Where the classes land in the shipped tree:
 |---|---|
 | `doctrine/`, `ops/`, `org/STAFF_MEETING.md`, `org/SEAT-TEMPLATE.md`, `EXTENDING.md`, `org/functions/*/CHARTER.md`, `README.md`, `docs/`, `examples/`, `scripts/`, `.claude/skills/`, `ATTRIBUTIONS.md`, `SISTER-REPOS.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `counsel/README.md` | DOCTRINE |
 | `CLAUDE.md`, `MISSION.md`, `org/ORG_CHART.md`, `org/models.yml`, the six default seat charters, `NOTICE` (its copyright line is yours to fill) | GENERATED |
-| `DECISIONS.md`, `HANDOFF.md`, `SESSION_LOG.md`, `registers/`, `ledgers/`, `meetings/`, `missions/`, `counsel/` contents other than its README and the shipped `templates/` skeletons (the skeletons are marked PERSONAL because your filled copies are yours; the shipped blanks pull like doctrine), `transcripts/index/`, `vault/`, every seat `LEDGER.md`, every seat you add | PERSONAL |
+| `DECISIONS.md`, `HANDOFF.md`, `SESSION_LOG.md`, `WORKING_WITH_OPERATOR.md`, `registers/`, `ledgers/`, `meetings/`, `missions/`, `counsel/` contents other than its README and the shipped `templates/` skeletons (the skeletons are marked PERSONAL because your filled copies are yours; the shipped blanks pull like doctrine), `transcripts/index/`, `vault/`, every seat `LEDGER.md`, every seat you add | PERSONAL |
 | `LICENSE` | unmarked by design: verbatim third-party license text, never edited |
 
 Mark the class at the top of any file you create, on its own line, in the same

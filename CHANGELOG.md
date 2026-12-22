@@ -7,6 +7,76 @@ itself, in Keep a Changelog form, newest release first.*
 
 ---
 
+## [0.4.0] - 2026-12-22
+
+### Added
+
+- `WORKING_WITH_OPERATOR.md` (PERSONAL, ships empty): the corrections an operator
+  has given, one dated line each with its reason. Every session reads it at open
+  and adds to it at close. Before this release a correction had no home of its own
+  and tended to end up in a model's private memory, where the operator could
+  neither read it nor strike it.
+- `ops/templates/PROJECT-MAP.md`: a one-page dated picture of a project that keeps
+  its own records elsewhere.
+- `ops/BOARD.md`, `scripts/board/render.py`, `examples/board/`: an optional page
+  for the operator, built from the registers. The script refuses data with a
+  missing date, a repeated id, a broken dependency, or text shaped like a money
+  figure, an email address or a phone number; `--selftest` shows each check
+  failing.
+- Skill `asking-the-operator`: what a decision, a file, a finding or an alarm has
+  to carry before it is put to the operator, and what never should be.
+- Skill `design-round`: inputs, directions that differ in kind, one pick, and a
+  look at the rendered piece before the operator sees it.
+- `fleet-brief`, rules 17 to 20: one output path for each lane, browser control
+  barred by default, one probe before several lanes read a site, and shared
+  allowances divided before launch.
+- `fleet-resume`: a failure row for a run that has gone quiet at a usage wall.
+- `scripts/token-audit/prices.py`: rows for `fable-5-2`, `opus-5-6`, `sonnet-5-5`,
+  `sonnet-5-6` and `haiku-5-5`, and a new kind of row for a model that charges more
+  once a single request's prompt passes a stated size (`haiku-5-5:long`).
+
+### Changed
+
+- `session-open`: owed again, in a short form, after every park, resume and
+  compaction. It reads the working file, and it brings the project maps up to date
+  before other work. Those maps and the board are the only things it writes.
+- `session-close`: files corrections as well as rulings, and refreshes the maps
+  and the board.
+- `session-park`: coming back from a park, a resume or a compaction starts with the
+  short form of `session-open`; the board is refreshed as part of the park.
+- `multi-session`: seats message each other directly instead of through the
+  coordinating session; no seat manages another's budget; legal and tax questions
+  go to the counsel function. The pointer-not-copy rule now names its one
+  exception, the project map.
+- `org/models.yml`, RE-PINNING: pin the exact release, and measure before lowering
+  the effort to save money.
+- `CLAUDE.md`: the read order gains the working file, the router gains one line,
+  and Park and Close are now items 8 and 9.
+- `examples/settings/`: the two pinned models are `claude-fable-5-2` and
+  `claude-opus-5-6`.
+- `price_key()` takes an optional prompt size. `permodel.py`,
+  `usage-meter-tally.py` and `model-pin-fixture/usage.py` pass it for each request.
+
+### Fixed
+
+- `scripts/token-audit/prices.py` had no row for `sonnet-5-5` or `haiku-5-5`, so
+  both priced at their family rows. For the first, input and output were right and
+  cache reads were counted at twice the list rate. For the second, everything was
+  counted at ten times the list rate on ordinary prompts. Figures read off 0.3.2
+  for either model are too high.
+- `init-tiers-and-caps` and `org/ORG_CHART.md` called the dream run router item 4.
+  It is item 5.
+- `plugins/README.md` said the skills directory ships empty. It has shipped full
+  since 0.3.0.
+- `README.md`: the detached-history install line named an old version.
+
+### If you are updating an existing copy
+
+`CLAUDE.md` and `org/models.yml` are yours, so an update does not touch them. Add
+by hand: item 4 of the read order, the line under it, and router item 7. Copy
+`WORKING_WITH_OPERATOR.md` in once and keep it. The rest is DOCTRINE and arrives by
+the route in `EXTENDING.md` section 6.
+
 ## [0.3.2] - 2026-10-01
 
 ### Added

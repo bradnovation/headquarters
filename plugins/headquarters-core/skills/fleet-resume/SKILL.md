@@ -1,6 +1,6 @@
 ---
 name: fleet-resume
-description: Use when resuming after a wall or a found failure mid-fleet: disk inventory first, closure-fleet-vs-full-rerun economics, the six-row failure-class table.
+description: Use when resuming after a wall or a found failure mid-fleet: disk inventory first, closure-fleet-vs-full-rerun economics, the failure-class table.
 ---
 
 # Fleet resume
@@ -55,6 +55,7 @@ Quick reference. Each entry is a class, not an anecdote.
 | An agent died on repeated output-format failures | Its file is often already written; the write usually happens before the return does | Check the disk before assuming loss. Drop the strict format on that call per the fleet-brief skill's rule 3, convert the re-run into a verify-and-patch pass |
 | A provider error interrupted a lane mid-response | Its file may be partial and its own checks never ran | Re-run that lane. Force any downstream writer that consumed the partial file to rebuild rather than trusting what it read |
 | The usage window closed mid-fleet | Whatever reached the disk is intact; everything in flight is gone | Commit the tail, partials included. Write the handoff entry with the exact resume instruction. Wait out the reset, then run the inventory-first step above before choosing how to resume |
+| A run has gone quiet at a usage wall, with no error and no result | It is often stalled rather than dead, and may carry on by itself after the reset | Read the run's own journal before you launch anything: lanes marked started with no result are the ones that were cut. If you do launch a replacement, stop the original first, or both will write the same files |
 | The budget guard tripped | The run ended where it promised to | Report it as a success that ended early: what landed, what the gap is, what closing it would cost |
 | Two sessions found the same mission | Both believe they own it; both are about to write | The session holding the live run keeps it. The other stands down loudly, in writing, rather than working quietly around it. (Fuller collision-handling mechanism: the multi-session skill's stand-down rule.) |
 | A file another process is still actively writing needs restoring | A generic revert can silently discard that other process's own in-progress work along with what you meant to undo | Restore from an explicit snapshot you made yourself, never from a generic revert command |

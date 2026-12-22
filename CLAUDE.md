@@ -26,6 +26,9 @@ Every session, before any other work:
    `skill:judgment-preflight-checklist`.
 2. **`HANDOFF.md`, topmost entry** - where the last session parked.
 3. **`DECISIONS.md`, newest first** - ruled since founding.
+4. **`WORKING_WITH_OPERATOR.md`** - corrections you have already given.
+
+Read 2 to 4 again after any park, resume or compaction (`skill:session-open`).
 
 Read `doctrine/CONSTITUTION-CORE.md` only when a gate, classification, or
 approval question is live, not routinely - (d) and the approval doctrine
@@ -42,8 +45,10 @@ below define "live" in short form; the core wins on conflict.
 4. **Ops sweep** (read-only, `registers/`): `skill:coo-sweep`.
 5. **Dream run - DISARMED:** `skill:dream-run`, blocked till (f)'s cap.
 6. **Performance run** (worth keeping?): `skill:performance-run`.
-7. **Park** (pause, not close): `skill:session-park`.
-8. **Close** (owed once you touch this repo): `skill:session-close`.
+7. **Put something to the operator:** `skill:asking-the-operator`; design
+   options, `skill:design-round`; the one-page view, `ops/BOARD.md`.
+8. **Park** (pause, not close): `skill:session-park`.
+9. **Close** (owed once you touch this repo): `skill:session-close`.
 
 Name ambiguity, don't guess. Money/liability/contract:
 `org/functions/general-counsel/CHARTER.md` (propose-only); third-party
@@ -86,7 +91,7 @@ pending, no yes yet - stop and ask.
 
 `CLAUDE.md`, `MISSION.md`, `doctrine/CONSTITUTION-CORE.md` (full doctrine,
 retained as reference this release, retiring next), `HANDOFF.md`,
-`DECISIONS.md`, `EXTENDING.md`, `org/` (charters, seats, functions),
+`DECISIONS.md`, `WORKING_WITH_OPERATOR.md`, `EXTENDING.md`, `org/` (charters, seats, functions),
 `missions/<project>/<mission>/{PACKET,STATE,FINDINGS}.md`, `registers/`,
 `ledgers/`, `vault/` (gitignored, sensitive/third-party only),
 `transcripts/index/` (derived cards, never raw source),

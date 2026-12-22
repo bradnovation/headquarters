@@ -68,6 +68,22 @@ Full detail in `CHANGELOG.md`.
   `local-lane` plugin alongside it stays entirely optional: nothing here
   requires it, and you only see it if you enable it yourself.
 
+### What changed in 0.4
+
+- **You correct the staff once.** `WORKING_WITH_OPERATOR.md` is a new file of yours
+  that every session reads at open. It holds how you like to be asked, what never
+  to ask, and what your own words mean.
+- **Sessions look again.** Orientation is now owed after every park, resume and
+  compaction, and a project that keeps its own records gets a dated one-page map
+  that is refreshed before other work starts.
+- **A board, if you want one.** `ops/BOARD.md` and a small script turn your
+  registers into one page: what is waiting on you, what is coming, what has gone
+  quiet. `examples/board/` has a filled one to look at.
+- **Two new skills:** `asking-the-operator`, so a question arrives with its options
+  and a recommendation, and `design-round`, for picking between designs.
+- **Current models in the price table and the settings example,** including the
+  first one that charges more for a long prompt.
+
 ---
 
 ## What you get
@@ -251,7 +267,7 @@ looks out of date by the time you read it.
      rm -rf .git
      git init
      git add -A
-     git commit -m "headquarters v0.2, my copy"
+     git commit -m "headquarters, my copy"
      ```
      Then create a private repository on GitHub and push that commit to it.
 

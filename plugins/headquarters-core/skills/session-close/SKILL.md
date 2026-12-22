@@ -57,6 +57,12 @@ replicated into `DECISIONS.md` in the same sitting; a ruling recorded in only
 one of the two places is half recorded, and closing that gap belongs to
 whichever session notices it.
 
+A correction is not a ruling, and it has its own home. Anything the operator said
+this session about how to work with them (what to stop asking, how to lay
+something out, what a word means here) goes into `WORKING_WITH_OPERATOR.md` as one
+dated line with its reason. If it is only in the chat, or only in a model's own
+memory, the next session will need to be told again.
+
 ## 5. Step four - update the registers
 
 Check whether this session touched a project, a task, or anything only the
@@ -68,6 +74,10 @@ operator can unblock. If it did:
 - `registers/BLOCKED_ON_OPERATOR.md` gets a new row for anything now waiting
   on the operator's own hand, and a resolving entry for anything this session
   actually cleared.
+- `registers/<PROJECT>_MAP.md`, where this staff keeps one, gets anything learned
+  about that project since its "last seen" line.
+- The board, where this staff keeps one, is refreshed last, from the files above
+  (`ops/BOARD.md`).
 
 Show the diff before writing, the same as every other draft this ritual
 produces. **Refuse to close past a register both sides already know is

@@ -1,4 +1,4 @@
-# scripts/ - check-invariants.sh, usage-meter-tally.py, doctrine-diff.sh, token-audit/, model-pin-fixture/
+# scripts/ - check-invariants.sh, usage-meter-tally.py, doctrine-diff.sh, token-audit/, model-pin-fixture/, board/
 <!-- file-class: DOCTRINE -->
 
 *This directory holds mechanical tooling that supports the constitution
@@ -277,3 +277,29 @@ score it, and read the result.
 - It never states a price of its own. Its usage reader prices from
   `scripts/token-audit/prices.py`, the same table every other script here
   uses.
+
+---
+
+# board/
+
+## What it does
+
+`board/render.py` turns `registers/BOARD.json` into one page for the operator,
+`registers/BOARD.html`. `ops/BOARD.md` is the protocol it serves and
+`examples/board/` holds a filled example. It checks the data first and writes
+nothing when a rule is broken: a missing field, an id used twice, a step that
+waits on something not listed, or text shaped like a money figure, an email
+address or a phone number.
+
+```
+python3 scripts/board/render.py --selftest
+python3 scripts/board/render.py --check
+python3 scripts/board/render.py
+```
+
+## What it never does
+
+- Opens a register, the vault, or a network connection. It reads the one JSON
+  file; a session fills that file from the registers.
+- Vouches for the page. Its patterns catch the obvious slip, and a sentence that
+  gives away a contract term in words will pass them.
