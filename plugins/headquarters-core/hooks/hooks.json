@@ -1,7 +1,8 @@
 {
   "hooks": {
     "UserPromptSubmit": [
-      { "hooks": [ { "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}\"/hooks/agent-cap.sh" } ] }
+      { "hooks": [ { "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}\"/hooks/agent-cap.sh" },
+                   { "type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}\"/hooks/context-guard.py" } ] }
     ],
     "PreToolUse": [
       { "matcher": "Agent", "hooks": [ { "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}\"/hooks/agent-cap.sh" } ] }

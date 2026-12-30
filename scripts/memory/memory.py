@@ -57,11 +57,10 @@ def main():
     if getattr(o, "asof", None) and not re.fullmatch(r"\d{4}-\d\d-\d\d", o.asof): ap.error("--asof takes YYYY-MM-DD")
 
     if o.cmd == "stats":
-        print(json.dumps({k: v for k, v in m.meta.items() if k != "stamp"}, indent=1)); return
+        print(json.dumps(dict(m.meta, live=len(m.live())), indent=1)); return
     if o.cmd == "check":
         want = " ".join(o.quote.split()).lower(); got = []
-        for row in m.c.execute("select * from p where path=?", (o.path,)):
-            p = dict(row)
+        for p in m.every(o.path):
             if o.asof and (p["bdate"] > o.asof or (p["ddate"] and p["ddate"] <= o.asof)): continue
             if want and want in " ".join((p["trail"] + " " + p["text"]).split()).lower(): got.append(p)
         got.sort(key=lambda p: (bool(p["died"]), p["l0"]))
@@ -73,7 +72,7 @@ def main():
     hits = m.search(qs, o.asof, max(o.k, 40) if o.cmd == "settled" else o.k)
     if o.cmd == "settled":
         # only the operator's own words settle a question: live rulings, then recorded corrections
-        hits = [p for p in hits if not p["died"] and p["flag"] == "live" and
+        hits = [p for p in hits if not p["died"] and p["flag"] in ("live", "amended") and
                 (p["kind"] == "ruling" or p["path"].endswith(("WORKING_WITH_OPERATOR.md", "04-ruling.md"))) and p["cover"] >= 0.3][:o.k]
         if not hits:
             print("NOT SETTLED: no live ruling or recorded correction matches. Try two other wordings with --also before asking the operator."); return
@@ -91,23 +90,23 @@ def main():
 def opening(m, r):
     """What a session needs to begin, and no more. Everything else is one ask away."""
     def top_entry(path):
-        rows = [dict(x) for x in m.c.execute("select * from p where path=? and died is null order by l0", (path,))]
-        live = [p for p in rows if "Entries" in p["trail"] and p["flag"] == "live"]
+        live = [p for p in m.live(path) if "Entries" in p["trail"] and p["flag"] == "live"]
         if not live: return None
         first = live[0]["trail"].split(" > ")[-1]
         return first, "\n".join(p["text"] for p in live if p["trail"].split(" > ")[-1] == first)
     h = top_entry("HANDOFF.md")
     print("## Handoff\n" + (f"{h[0]}\n{clip(h[1], 2400)}" if h else "No entry written yet."))
-    rows = [dict(x) for x in m.c.execute("select * from p where kind='ruling' and died is null and flag='live' order by path='DECISIONS.md' desc,l0")]
+    rows = [p for p in m.live() if p["kind"] == "ruling" and p["flag"] in ("live", "amended")]
+    rows.sort(key=lambda p: (p["path"] != "DECISIONS.md", p["l0"]))
     titles = list(dict.fromkeys(p["trail"].split(" > ")[-1] for p in rows))
     print(f"\n## Live rulings: {len(titles)}" + ("" if titles else " (none recorded yet)"))
     for x in titles[:12]: print("- " + x)
     if len(titles) > 12: print(f"- and {len(titles) - 12} older ones: ask for them by subject")
-    b = [dict(x) for x in m.c.execute("select * from p where path='registers/BLOCKED_ON_OPERATOR.md' and died is null and flag='live' order by l0")]
+    b = [p for p in m.live("registers/BLOCKED_ON_OPERATOR.md") if p["flag"] == "live"]
     b = [p["text"].strip() for p in b if p["text"].lstrip().startswith("|")]
     print(f"\n## Waiting on the operator: {len(b)}" + ("" if b else " (none on the board)"))
     for x in b[:12]: print(clip(x, 300))
-    w = [dict(x) for x in m.c.execute("select * from p where path='WORKING_WITH_OPERATOR.md' and died is null and flag='live' order by l0")]
+    w = [p for p in m.live("WORKING_WITH_OPERATOR.md") if p["flag"] == "live"]
     w = [p["text"].strip() for p in w if p["text"].lstrip().startswith("- **")]
     print(f"\n## How the operator wants to be worked with: {len(w)}" + ("" if w else " (none recorded yet)"))
     for x in w: print(clip(x, 260))

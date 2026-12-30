@@ -1,0 +1,1 @@
+../../plugins/headquarters-core/agents/archivist.md

@@ -9,10 +9,10 @@ at any time; it is rebuilt from the files.
 vault/ is never read (gate G5). Git is only ever run against the repository
 this file is pointed at (gate G2). Nothing here touches the network.
 """
-import json, math, os, re, sqlite3, subprocess, hashlib, difflib
+import math, os, re, sqlite3, subprocess, hashlib
 from datetime import datetime, timezone
 
-VERSION = 12
+VERSION = 15
 TEXT_EXT = {".md", ".yml", ".yaml", ".json", ".py", ".sh", ".js", ".txt", ""}
 # vault: G5. scripts/memory: the tool must not cite itself as the record.
 SKIP = ("vault/", ".git/", ".memory/", "node_modules/", "scripts/memory/")
@@ -21,7 +21,7 @@ MAX_BYTES = 2_000_000
 # --------------------------------------------------------------- text -> terms
 STOP = set("""a an and are as at be been but by can could did do does for from had has have how i if in into is it its
 me my no not of on or our out s so than that the their them then there these they this those to up us was we were what
-when where which who whom why will with would you your about any ever just should t re""".split())
+when where which who whom why will with would you your about any ever just should t re much many""".split())
 # Business words an owner uses -> the words a record uses. Symmetric groups.
 SYN = [g.split() for g in """price cost rate fee charge multiple pricier expensive
 spend spending budget money
@@ -91,6 +91,10 @@ HEAD = re.compile(r"^(#{1,6})\s+(.*)")
 EXAMPLE_HEAD = re.compile(r"\bEXAMPLE\b\s*[-:(]|\bWORKED EXAMPLE\b")
 PLACE = re.compile(r"\[(?:YYYY|[A-Z][A-Z0-9 /,;'-]{3,}|UNSET|DATE)[^\]]*\]|\(none recorded yet")
 RULING = re.compile(r"^(R-\d+)\b\s*[-:]?\s*(.*?)(?:\((\d{4}-\d\d-\d\d)\))?\s*$")
+
+OLD_NOTE = re.compile(r"\b(?:superseded|replaced|reversed|overruled)\b[^.\n]{0,30}?\bby\s+R-\d+", re.I)
+NEW_NOTE = re.compile(r"\b(supersedes|replaces|reverses|overrules)\b((?:[^.\n]{0,40}?\bR-\d+)+)", re.I)
+PARTLY = re.compile(r"\b(part|partly|partially|in part|only)\b", re.I)
 
 def split_md(text):
     """Yield (line0, line1, trail, block). A block is a paragraph, one bullet, or one table row."""
@@ -174,16 +178,26 @@ def passages(path, text):
             m = re.search(r"\b(20\d\d-\d\d-\d\d)\b", trail)
             edate = m.group(1) if m else None
         flag = "example" if in_ex or (ex_from and l0 > ex_from) else "template" if PLACE.search(body) else "live"
-        if re.search(r"superseded by\s+R-\d+", body, re.I): flag = "superseded"
-        norm = " ".join(body.split())
-        key = hashlib.sha1((path + "\0" + flag + "\0" + trail + "\0" + norm).encode()).hexdigest()[:16]
-        n = seen.get(key, 0); seen[key] = n + 1
-        if n: key += f"-{n}"
-        res.append(dict(key=key, l0=l0, l1=l1, trail=trail, text=body, kind=kind, edate=edate, flag=flag))
-    # a superseded note marks the whole ruling, not only the line that carries it
-    dead = {p["trail"] for p in res if p["flag"] == "superseded" and p["kind"] == "ruling"}
+        res.append(dict(l0=l0, l1=l1, trail=trail, text=body, kind=kind, edate=edate, flag=flag))
+    # A replaced ruling is dead as a whole, whether the note sits on the old entry
+    # ("Superseded by R-9") or only on the new one ("Supersedes R-4").
+    num = lambda p: next((m.group(1) for m in map(RULING.match, p["trail"].split(" > ")) if m), None)
+    gone, part = {}, {}
     for p in res:
-        if p["trail"] in dead: p["flag"] = "superseded"
+        if p["kind"] != "ruling": continue
+        me = num(p)
+        if OLD_NOTE.search(p["text"]): (part if PARTLY.search(p["text"]) else gone).setdefault((me, p["flag"]), re.findall(r"by\s+(R-\d+)", p["text"], re.I)[0])
+        for m in NEW_NOTE.finditer(p["text"]):
+            for r in re.findall(r"R-\d+", m.group(2)):
+                if r != me: (part if PARTLY.search(m.group(0)) else gone).setdefault((r, p["flag"]), me)
+    for p in res:
+        k = (num(p), p["flag"]) if p["kind"] == "ruling" else None
+        p["by"] = gone.get(k) or part.get(k)
+        if k in gone and p["flag"] == "live": p["flag"] = "superseded"
+        elif k in part and p["flag"] == "live": p["flag"] = "amended"
+        key = hashlib.sha1("\0".join((path, p["flag"], p["trail"], " ".join(p["text"].split()))).encode()).hexdigest()[:16]
+        n = seen.get(key, 0); seen[key] = n + 1
+        p["key"] = key + (f"-{n}" if n else "")
     return res
 
 # ------------------------------------------------------------------ git walking
@@ -193,10 +207,10 @@ def git(root, *a, inp=None):
 def wanted(p):
     return not p.startswith(SKIP) and os.path.splitext(p)[1] in TEXT_EXT and "/." not in "/" + p.replace(".claude-plugin", "x")
 
-def history(root, asof=None):
+def log(root, span):
     """[(sha, date, [(path, blob or None)])], oldest first, along the first-parent line."""
     out = git(root, "log", "--first-parent", "-m", "--reverse", "--raw", "--no-renames", "--no-abbrev", "-z",
-              "--date=format-local:%Y-%m-%d", "--format=%x01%H %cd").decode("utf8", "replace")
+              "--date=format-local:%Y-%m-%d", "--format=%x01%H %cd", span).decode("utf8", "replace")
     commits = []
     for chunk in out.split("\x01")[1:]:
         parts = chunk.split("\0")
@@ -204,9 +218,9 @@ def history(root, asof=None):
         files, i, rest = [], 0, [x.lstrip("\n") for x in parts[1:]]
         while i < len(rest) - 1:
             if rest[i].startswith(":"):
-                f = rest[i].split(" ")
-                if f[1] in ("100644", "100755") or f[4].startswith("D"):
-                    files.append((rest[i + 1], None if f[4].startswith("D") else f[3]))
+                f = rest[i].split(" "); gone = f[4].startswith("D")
+                if wanted(rest[i + 1]) and (gone or f[1] in ("100644", "100755")):
+                    files.append((rest[i + 1], None if gone else f[3]))
                 i += 2
             else: i += 1
         commits.append((sha, date, files))
@@ -218,106 +232,138 @@ def blobs(root, shas):
     res, i = {}, 0
     for s in shas:
         j = raw.index(b"\n", i); size = int(raw[i:j].split()[2])
-        res[s] = raw[j + 1:j + 1 + size]; i = j + 2 + size
+        body = raw[j + 1:j + 1 + size]; i = j + 2 + size
+        res[s] = None if size > MAX_BYTES or b"\0" in body[:4000] else body.decode("utf8", "replace")
     return res
 
-def stamp(root):
-    """Changes whenever a commit lands or a file on disk differs from the last commit."""
-    head = git(root, "rev-parse", "HEAD").decode().strip()
-    st = git(root, "status", "--porcelain", "-uall").decode("utf8", "replace")
-    bits = [str(VERSION), head]
-    for ln in st.splitlines():
-        p = ln[3:].strip('"').split(" -> ")[-1]; f = os.path.join(root, p)
-        if wanted(p): bits.append(ln + (str(os.stat(f).st_mtime_ns) if os.path.exists(f) else "gone"))
-    return hashlib.sha1("\n".join(bits).encode()).hexdigest()
-
-def build(root, db):
-    os.environ["TZ"] = "UTC"
-    commits = history(root)
-    need = sorted({b for _, _, fs in commits for p, b in fs if b and wanted(p)})
-    data = blobs(root, need)
-    tree, dead = {}, []          # path -> {key: passage}
-    def apply(path, text, sha, date):
-        old = tree.get(path, {}); new = {}
-        for p in (passages(path, text) if text is not None else []):
-            q = old.get(p["key"])
-            if q: q.update(l0=p["l0"], l1=p["l1"], seen=sha); new[p["key"]] = q
-            else: new[p["key"]] = dict(p, path=path, born=sha, bdate=date, seen=sha, died=None, ddate=None, prev=None, next=None)
-        gone = [q for k, q in old.items() if k not in new]
-        born = [p for k, p in new.items() if k not in old]
-        for q in gone: q.update(died=sha, ddate=date); dead.append(q)
-        pair(gone, born)
-        tree[path] = new
-    for sha, date, files in commits:
-        gone_all = len(dead)
-        for path, b in files:
-            if not wanted(path): continue
-            if b is None: apply(path, None, sha, date)
-            elif len(data[b]) <= MAX_BYTES and b"\0" not in data[b][:4000]:
-                apply(path, data[b].decode("utf8", "replace"), sha, date)
-        # text that moved to another file in the same commit
-        lost = [q for q in dead[gone_all:] if not q["next"] and len(q["text"]) > 60]
-        if lost:
-            fresh = {" ".join(p["text"].split()): p for t in tree.values() for p in t.values() if p["born"] == sha}
-            for q in lost:
-                p = fresh.get(" ".join(q["text"].split()))
-                if p: q["next"] = p["key"]; p["prev"] = p["prev"] or q["key"]
-    # what is on disk but not committed yet: real, and labelled so
-    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-    st = git(root, "status", "--porcelain", "-uall", "-z").decode("utf8", "replace").split("\0")
+def dirty(root):
+    """[(path, text or None)] for wanted files whose disk state differs from the last commit."""
+    st, out, i = git(root, "status", "--porcelain", "-uall", "--no-renames", "-z").decode("utf8", "replace").split("\0"), [], 0
     for ln in st:
         p = ln[3:]
         if not p or not wanted(p): continue
         f = os.path.join(root, p)
         if os.path.islink(f): continue
-        if os.path.isfile(f):
-            if os.path.getsize(f) <= MAX_BYTES:
-                apply(p, open(f, encoding="utf8", errors="replace").read(), "disk", today)
-        elif p in tree: apply(p, None, "disk", today)
-    rows = [p for t in tree.values() for p in t.values()] + dead
-    ids, uniq = {}, []
-    for p in rows:                # a passage can die and be reborn with the same key
-        k = p["key"] if p["key"] not in ids else p["key"] + "@" + p["born"][:7]
-        p["id"] = k; ids[k] = 1; uniq.append(p)
+        if not os.path.isfile(f): out.append((p, None))
+        elif os.path.getsize(f) <= MAX_BYTES: out.append((p, open(f, encoding="utf8", errors="replace").read()))
+    return out
+
+COLS = "n id key path l0 l1 trail text kind edate flag by born bdate seen died ddate prev next len".split()
+
+def weigh(p):
+    tf = {}
+    for w in terms(p["text"]): tf[w] = tf.get(w, 0) + 1.0
+    for w in set(terms(p["trail"])): tf[w] = tf.get(w, 0) + 1.0
+    for w in set(terms(re.sub(r"[/_.-]", " ", p["path"]))): tf[w] = tf.get(w, 0) + 0.5
+    return tf
+
+class Ledger:
+    """Applies file versions in order. Holds only the files it touches, so one new commit costs one commit."""
+    def __init__(self, load, taken, n):
+        self.load, self.taken, self.n = load, taken, n   # path -> live rows; is this id used; next row number
+        self.tree, self.new, self.old = {}, {}, {}
+    def note(self, p):
+        if p["n"] not in self.new: self.old[p["n"]] = p
+    def apply(self, path, text, sha, date):
+        if path not in self.tree: self.tree[path] = {p["key"]: p for p in self.load(path)}
+        old, new = self.tree[path], {}
+        for p in (passages(path, text) if text is not None else []):
+            q = old.get(p["key"])
+            if q: q.update(l0=p["l0"], l1=p["l1"], seen=sha); self.note(q)
+            else:
+                i = p["key"]
+                if self.taken(i) or i in self.ids: i += "@" + sha[:7] + str(self.n)
+                self.ids.add(i)
+                q = dict(p, n=self.n, id=i, path=path, born=sha, bdate=date, seen=sha, died=None, ddate=None, prev=None, next=None, len=0)
+                self.new[self.n] = q; self.n += 1
+            new[p["key"]] = q
+        gone = [q for k, q in old.items() if k not in new]
+        for q in gone: q.update(died=sha, ddate=date); self.note(q)
+        born = [q for k, q in new.items() if k not in old]
+        pair(gone, born); self.tree[path] = new
+        return gone, born
+    ids = None
+    def commit(self, sha, date, files):
+        lost, fresh = [], {}
+        for path, text in files:
+            g, b = self.apply(path, text, sha, date)
+            lost += [q for q in g if not q["next"] and len(q["text"]) > 60]
+            for p in b: fresh[" ".join(p["text"].split())] = p
+        for q in lost:                       # text that moved to another file in the same commit
+            p = fresh.get(" ".join(q["text"].split()))
+            if p: q["next"] = p["id"]; p["prev"] = p["prev"] or q["id"]
+        for p in [p for t in (self.tree[f] for f, _ in files) for p in t.values()]: p.pop("_t", None)
+
+SCHEMA = """create table p(n integer primary key,id text unique,key text,path text,l0 int,l1 int,trail text,text text,kind text,
+  edate text,flag text,by text,born text,bdate text,seen text,died text,ddate text,prev text,next text,len real);
+  create index pp on p(path,died);
+  create table t(term text,n int,tf real,primary key(term,n)) without rowid;
+  create table m(k text primary key,v text);"""
+
+def advance(c, root, span, n0):
+    """Bring database c forward over the commits in span."""
+    commits = log(root, span)
+    data = blobs(root, sorted({b for _, _, fs in commits for _, b in fs if b}))
+    row = lambda r: dict(zip(COLS, r))
+    cols = ",".join(COLS)
+    load = lambda path: [row(r) for r in c.execute(f"select {cols} from p where path=? and died is null", (path,))]
+    L = Ledger(load if n0 else lambda path: [], (lambda i: c.execute("select 1 from p where id=?", (i,)).fetchone()) if n0 else lambda i: False, n0)
+    L.ids = set()
+    for sha, date, files in commits:
+        L.commit(sha, date, [(p, data[b] if b else None) for p, b in files if not b or data[b] is not None])
+    total, post = 0.0, []
+    for n, p in L.new.items():
+        tf = weigh(p); p["len"] = sum(tf.values()); total += p["len"]
+        post += [(w, n, v) for w, v in tf.items()]
+    q = f"insert or replace into p({cols}) values({','.join('?' * len(COLS))})"
+    c.executemany(q, ([p[k] for k in COLS] for p in list(L.old.values()) + list(L.new.values())))
+    post.sort(); c.executemany("insert into t values(?,?,?)", post)
+    return commits, L.n, total
+
+def sync(root, db):
+    os.environ["TZ"] = "UTC"
+    head = git(root, "rev-parse", "HEAD").decode().strip()
+    def meta(c): return dict(c.execute("select k,v from m").fetchall())
+    def put(c, **kv): c.executemany("insert or replace into m values(?,?)", ((k, str(v)) for k, v in kv.items()))
+    if os.path.exists(db):
+        c = sqlite3.connect(db, timeout=60, isolation_level=None)
+        try:
+            m = meta(c)
+            if m.get("version") == str(VERSION) and m["head"] == head: return c
+            if m.get("version") == str(VERSION) and subprocess.run(
+                    ["git", "-C", root, "merge-base", "--is-ancestor", m["head"], head], capture_output=True).returncode == 0:
+                c.execute("begin immediate"); m = meta(c)      # another session may have just done it
+                if m["head"] != head:
+                    commits, n, total = advance(c, root, f"{m['head']}..{head}", int(m["n"]))
+                    put(c, head=head, n=n, total=float(m["total"]) + total, commits=int(m["commits"]) + len(commits), hdate=commits[-1][1])
+                c.execute("commit"); return c
+        except (sqlite3.Error, KeyError): pass
+        c.close()
     os.makedirs(os.path.dirname(db), exist_ok=True)
-    tmp = db + f".{os.getpid()}.tmp"
+    tmp = f"{db}.{os.getpid()}.tmp"
     if os.path.exists(tmp): os.remove(tmp)
-    c = sqlite3.connect(tmp)
-    c.executescript("""create table p(n integer primary key,id text,path text,l0 int,l1 int,trail text,text text,kind text,
-      edate text,flag text,born text,bdate text,seen text,died text,ddate text,prev text,next text,len int);
-      create table t(term text primary key,df int,post text) without rowid; create table m(k text primary key,v text);""")
-    inv, total = {}, 0
-    for n, p in enumerate(uniq):
-        tf = {}
-        for w in terms(p["text"]): tf[w] = tf.get(w, 0) + 1
-        for w in set(terms(p["trail"])): tf[w] = tf.get(w, 0) + 1.0
-        for w in set(terms(re.sub(r"[/_.-]", " ", p["path"]))): tf[w] = tf.get(w, 0) + 0.5
-        ln = sum(tf.values()); total += ln
-        for w, v in tf.items(): inv.setdefault(w, []).append((n, v))
-        c.execute("insert into p values(" + ",".join("?" * 18) + ")", (n, p["id"], p["path"], p["l0"], p["l1"], p["trail"], p["text"],
-                  p["kind"], p["edate"], p["flag"], p["born"], p["bdate"], p["seen"], p["died"], p["ddate"], p["prev"], p["next"], ln))
-    c.executemany("insert into t values(?,?,?)", ((w, len(v), json.dumps(v, separators=(",", ":"))) for w, v in inv.items()))
-    c.execute("create index pi on p(id)"); c.execute("create index pp on p(path)")
-    meta = dict(stamp=stamp(root), n=len(uniq), avg=total / max(1, len(uniq)), commits=len(commits),
-                head=commits[-1][0] if commits else "", hdate=commits[-1][1] if commits else "", live=sum(1 for p in uniq if not p["died"]))
-    c.executemany("insert into m values(?,?)", ((k, str(v)) for k, v in meta.items()))
-    c.commit(); c.close(); os.replace(tmp, db)
+    c = sqlite3.connect(tmp, isolation_level=None); c.executescript("pragma journal_mode=off; pragma synchronous=off;" + SCHEMA)
+    c.execute("begin"); commits, n, total = advance(c, root, "HEAD", 0)
+    put(c, version=VERSION, head=head, n=n, total=total, commits=len(commits), hdate=commits[-1][1])
+    c.execute("commit"); c.close(); os.replace(tmp, db)
+    return sqlite3.connect(db, timeout=60, isolation_level=None)
 
 def pair(gone, born):
     """Link each replaced passage to the one that took its place in the same file and commit."""
     if not gone or not born: return
     cand = []
-    toks = {id(p): set(terms(p["text"])) for p in gone + born}
+    for p in gone + born:
+        if "_t" not in p: p["_t"] = set(terms(p["text"]))
     for q in gone:
         for p in born:
-            a, b = toks[id(q)], toks[id(p)]
+            a, b = q["_t"], p["_t"]
             if not a or not b: continue
             s = len(a & b) / min(len(a), len(b)) * 0.5 + len(a & b) / len(a | b) * 0.5 + (0.08 if q["trail"] == p["trail"] else 0)
             if s >= 0.42: cand.append((s, id(q), id(p), q, p))
     used = set()
     for s, a, b, q, p in sorted(cand, key=lambda x: -x[0]):
         if a in used or b in used: continue
-        used |= {a, b}; q["next"] = p["key"]; p["prev"] = q["key"]
+        used |= {a, b}; q["next"] = p["id"]; p["prev"] = q["id"]
 
 # -------------------------------------------------------------------- searching
 HIST = re.compile(r"\b(used to|previous\w*|before|earlier|former\w*|old|original\w*|chang\w+|history|was|were|first|when did|since when|until)\b", re.I)
@@ -367,7 +413,7 @@ def score(get, meta, rowof, queries, asof=None, k=8):
             if p["died"] and not asof: s *= 0.8 if hist else 0.45
             if p["flag"] == "example" and not exq: s *= 0.6
             if p["flag"] == "superseded": s *= 0.8 if hist else 0.45
-            if p["kind"] == "ruling" and p["flag"] == "live": s *= 1.35
+            if p["kind"] == "ruling" and p["flag"] in ("live", "amended"): s *= 1.35
             ranked.append((s, n, cov))
         ranked.sort(key=lambda x: (-x[0], x[1]))
         for r, (s, n, cov) in enumerate(ranked[:60]):
@@ -377,34 +423,56 @@ def score(get, meta, rowof, queries, asof=None, k=8):
     return [(n, fused[n], cover[n]) for n in order[:k]]
 
 class Memory:
+    """The committed index, plus whatever is on disk and not committed yet, laid over it in memory."""
     def __init__(self, root, db=None):
-        self.root = root; self.db = db or os.path.join(root, ".memory", "index.db")
-        self.c = None
-        want = stamp(root)
-        try:
-            self._open()
-            if self.meta.get("stamp") != want: raise LookupError
-        except (sqlite3.Error, LookupError):
-            build(root, self.db); self._open()
-    def _open(self):
-        if not os.path.exists(self.db): raise LookupError
-        self.c = sqlite3.connect(self.db); self.c.row_factory = sqlite3.Row
-        self.meta = dict(self.c.execute("select k,v from m").fetchall()); self.rows = {}
+        self.root = root; self.c = sync(root, db or os.path.join(root, ".memory", "index.db"))
+        self.meta = dict(self.c.execute("select k,v from m").fetchall())
+        self.rows, self.extra = {}, {}
+        n0 = n = int(self.meta["n"]); total = float(self.meta["total"])
+        d = dirty(root)
+        if d:
+            load = lambda path: self.select("path=? and died is null", (path,))
+            L = Ledger(load, lambda i: self.by_id(i), n); L.ids = set()
+            L.commit("disk", datetime.now(timezone.utc).strftime("%Y-%m-%d"), d)
+            for k, p in L.new.items():
+                tf = weigh(p); p["len"] = sum(tf.values()); total += p["len"]
+                for w, v in tf.items(): self.extra.setdefault(w, []).append((k, v))
+            self.rows = {**L.old, **L.new}; n = L.n
+        self.over = {p["id"]: p for p in self.rows.values()}; self.n0 = n0
+        self.meta.update(n=n, avg=total / max(1, n))
+    def select(self, where, args=()):
+        out = [dict(zip(COLS, r)) for r in self.c.execute(f"select {','.join(COLS)} from p where {where}", args)]
+        return out
+    def live(self, path=None):
+        """Passages in force now, disk included, in file order."""
+        rows = self.select("died is null" + (" and path=?" if path else ""), (path,) if path else ())
+        rows = [self.rows.get(p["n"], p) for p in rows] + [p for p in self.rows.values() if p["n"] >= self.n0]
+        return sorted((p for p in rows if not p["died"] and (not path or p["path"] == path)), key=lambda p: (p["path"], p["l0"]))
+    def every(self, path):
+        rows = [self.rows.get(p["n"], p) for p in self.select("path=?", (path,))]
+        return rows + [p for p in self.rows.values() if p["n"] >= self.n0 and p["path"] == path]
     def row(self, n):
-        if n not in self.rows: self.rows[n] = dict(self.c.execute("select * from p where n=?", (n,)).fetchone())
+        if n not in self.rows: self.rows[n] = self.select("n=?", (n,))[0]
         return self.rows[n]
     def by_id(self, i):
-        r = self.c.execute("select * from p where id=?", (i,)).fetchone() if i else None
-        return dict(r) if r else None
+        if not i: return None
+        if i in getattr(self, "over", {}): return self.over[i]
+        r = self.select("id=?", (i,))
+        return r[0] if r else None
     def get(self, w):
-        r = self.c.execute("select df,post from t where term=?", (w,)).fetchone()
-        return (r["df"], json.loads(r["post"])) if r else None
+        r = self.c.execute("select n,tf from t where term=?", (w,)).fetchall() + self.extra.get(w, [])
+        return (len(r), r) if r else None
     def search(self, queries, asof=None, k=8):
         out, seen = [], {}
         for n, s, c in score(self.get, self.meta, self.row, queries, asof, k * 4):
             p = dict(self.row(n), score=s, cover=c, also=[])
-            t = (" ".join(re.sub(r"^[#>*\s-]+", "", x) for x in p["text"].split("\n")).split(), bool(p["died"]))
+            old = bool(p["died"]) or p["flag"] == "superseded"
+            t = (" ".join(re.sub(r"^[#>*\s-]+", "", x) for x in p["text"].split("\n")).split(), old)
             t = (" ".join(t[0]), t[1])
+            if t in seen and old and not asof:             # prefer the entry that says what replaced it
+                q = seen[t]
+                if q["died"] and not p["died"]: out[out.index(q)] = seen[t] = p
+                continue
             if t in seen: seen[t]["also"].append(p)       # the same words filed twice: one result, both places
             elif len(out) < k: seen[t] = p; out.append(p)
         return out
@@ -417,10 +485,11 @@ class Memory:
         return out
 
 def status(p, asof=None):
-    if asof and p["flag"] == "live": return f"in force on {asof}" + (f", changed {p['ddate']}" if p["died"] else "")
+    if asof and p["flag"] in ("live", "amended"): return f"in force on {asof}" + (f", changed {p['ddate']}" if p["died"] else "")
     if p["flag"] == "example": s = "example, not a real ruling"
     elif p["flag"] == "template": s = "blank, not filled in"
-    elif p["flag"] == "superseded": s = "superseded"
+    elif p["flag"] == "superseded": s = f"superseded by {p['by']}"
+    elif p["flag"] == "amended": s = f"current, but {p['by']} replaced part of it"
     else: s = "current"
     if p["died"]: s = f"replaced {p['ddate']}" if p["next"] else f"removed {p['ddate']}"
     return s
