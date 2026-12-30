@@ -69,7 +69,8 @@ def main():
     if o.cmd == "open": return opening(m, r)
 
     qs = [o.q] + o.also
-    hits = m.search(qs, o.asof, max(o.k, 40) if o.cmd == "settled" else o.k)
+    hits = m.search(qs, o.asof, 40 if o.cmd == "settled" else o.k + 8)
+    more, hits = ([], hits) if o.cmd == "settled" else (hits[o.k:], hits[:o.k])
     if o.cmd == "settled":
         # only the operator's own words settle a question: live rulings, then recorded corrections
         hits = [p for p in hits if not p["died"] and p["flag"] in ("live", "amended") and
@@ -81,10 +82,14 @@ def main():
     if getattr(o, "json", False): print(json.dumps(hits)); return
     if not hits: print("NOT RECORDED: nothing in the record matches these words."); return
     show(m, hits, asof=o.asof)
+    if more:
+        print("\nFurther down, first words only (open the lines if one looks closer):")
+        for p in more: print(f"  - {engine.status(p, o.asof)} | {cite(p)} | {clip(' '.join(re.sub('^[#*> -]+', '', p['text']).split()), 110)}")
     if o.cmd != "settled":
         best = max(p["cover"] for p in hits)
         print(f"\n{len(hits)} places, {time.time() - t:.2f}s. Best match covers {best:.0%} of the question."
               + (" WEAK: try --also with other words; if that fails too the answer is \"not recorded\"." if best < 0.5 else "")
+              + "\nIs this the thing asked, or only its neighbour? If a neighbour, ask again in other words."
               + "\nAnswer only from the words above, with the file and line. If they do not say it: \"not recorded\".")
 
 def opening(m, r):

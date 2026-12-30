@@ -12,7 +12,7 @@ this file is pointed at (gate G2). Nothing here touches the network.
 import math, os, re, sqlite3, subprocess, hashlib
 from datetime import datetime, timezone
 
-VERSION = 15
+VERSION = 16
 TEXT_EXT = {".md", ".yml", ".yaml", ".json", ".py", ".sh", ".js", ".txt", ""}
 # vault: G5. scripts/memory: the tool must not cite itself as the record.
 SKIP = ("vault/", ".git/", ".memory/", "node_modules/", "scripts/memory/")
@@ -152,6 +152,8 @@ def split_code(text):
                 out.append((b0, i - 1, "", "\n".join(buf)))
             buf = [] if (not ln.strip() or ln.strip() == "#") else [ln]
             b0 = i; continue
+        if len(buf) >= 3 and buf[-1].lstrip().startswith("#") and not ln.lstrip().startswith("#"):
+            out.append((b0, i - 1, "", "\n".join(buf))); buf = []      # a long comment stands on its own
         if not buf: b0 = i
         buf.append(ln)
         if re.match(r"^\s*[\]})]+,?;?\s*$", ln) and len(buf) > 2:   # one entry of a table of data
