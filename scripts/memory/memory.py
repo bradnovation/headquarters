@@ -11,7 +11,7 @@
 
 The files are the record; this only finds the place in them. See README.md.
 """
-import argparse, json, os, re, subprocess, sys, time
+import argparse, json, os, re, signal, subprocess, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import engine
 
@@ -95,10 +95,10 @@ def main():
 def opening(m, r):
     """What a session needs to begin, and no more. Everything else is one ask away."""
     def top_entry(path):
-        live = [p for p in m.live(path) if "Entries" in p["trail"] and p["flag"] == "live"]
+        live = [p for p in m.live(path) if re.match(r"\[?20\d\d-\d\d-\d\d", p["trail"].split(" > ")[1:2] and p["trail"].split(" > ")[1] or "") and p["flag"] != "example"]
         if not live: return None
-        first = live[0]["trail"].split(" > ")[-1]
-        return first, "\n".join(p["text"] for p in live if p["trail"].split(" > ")[-1] == first)
+        first = live[0]["trail"].split(" > ")[1]
+        return first, "\n".join(p["text"] for p in live if p["trail"].split(" > ")[1] == first)
     h = top_entry("HANDOFF.md")
     print("## Handoff\n" + (f"{h[0]}\n{clip(h[1], 2400)}" if h else "No entry written yet."))
     rows = [p for p in m.live() if p["kind"] == "ruling" and p["flag"] in ("live", "amended")]
@@ -107,10 +107,22 @@ def opening(m, r):
     print(f"\n## Live rulings: {len(titles)}" + ("" if titles else " (none recorded yet)"))
     for x in titles[:12]: print("- " + x)
     if len(titles) > 12: print(f"- and {len(titles) - 12} older ones: ask for them by subject")
-    b = [p for p in m.live("registers/BLOCKED_ON_OPERATOR.md") if p["flag"] == "live"]
-    b = [p["text"].strip() for p in b if p["text"].lstrip().startswith("|")]
+    # One dated section per item, newest on top; an item closes by a newer section that says so.
+    items = {}
+    for p in m.live("registers/BLOCKED_ON_OPERATOR.md"):
+        leaf = p["trail"].split(" > ")[-1]
+        d = re.match(r"\[?(20\d\d-\d\d-\d\d)\]?\s*-\s*(.*)", leaf)
+        if d and p["flag"] != "example":
+            name = re.split(r"\s+-\s+", d.group(2))[0].strip().lower()
+            items.setdefault(name, {}).setdefault(leaf, []).append(p["text"])
+    b = []
+    for secs in items.values():
+        leaf, body = next(iter(secs.items())); body = "\n".join(body)       # newest section wins
+        if not re.search(r"\*\*(?:status:?)?\s*:?\*\*:?\s*\*{0,2}(resolved|superseded)|^\W*(resolved|superseded)\b", body, re.I | re.M) \
+           and not re.search(r"\b(resolved|superseded)\b", leaf, re.I): b.append(f"- {leaf}. {' '.join(body.split())}")
     print(f"\n## Waiting on the operator: {len(b)}" + ("" if b else " (none on the board)"))
     for x in b[:12]: print(clip(x, 300))
+    if len(b) > 12: print(f"- and {len(b) - 12} more on registers/BLOCKED_ON_OPERATOR.md")
     w = [p for p in m.live("WORKING_WITH_OPERATOR.md") if p["flag"] == "live"]
     w = [p["text"].strip() for p in w if p["text"].lstrip().startswith("- **")]
     print(f"\n## How the operator wants to be worked with: {len(w)}" + ("" if w else " (none recorded yet)"))
@@ -118,4 +130,5 @@ def opening(m, r):
     print("\n## For anything else\npython3 scripts/memory/memory.py ask \"...\"  (settled \"...\" before any question to the operator)")
 
 if __name__ == "__main__":
+    signal.signal(signal.SIGPIPE, signal.SIG_DFL) if hasattr(signal, "SIGPIPE") else None
     main()
