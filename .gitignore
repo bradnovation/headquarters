@@ -30,3 +30,7 @@ vault/*
 
 # the operator's board is rebuilt from registers/BOARD.json (ops/BOARD.md)
 registers/BOARD.html
+
+# the memory index: disposable, rebuilt from the files (scripts/memory/)
+.memory/
+__pycache__/
