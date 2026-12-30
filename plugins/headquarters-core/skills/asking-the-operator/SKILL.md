@@ -33,8 +33,12 @@ block other work first.
 
 ## 2. Check that it is still open
 
-Before asking, search `DECISIONS.md` for the subject, and read the newest ruling
-and every later amendment to it. Then check that the options still exist: the
+Before asking, run `python3 scripts/memory/memory.py settled "the question" --also
+"the same in other words"`. If a live ruling answers it, act on that and cite it; the
+question is not sent. If it answers half, ask the other half and quote the ruling. A
+past yes settles what to do, never a new send, payment, deploy or publication. Where
+the script cannot run, search `DECISIONS.md` for the subject, and read the newest
+ruling and every later amendment to it. Then check that the options still exist: the
 date has not passed, the file has not been replaced, nobody has already done it.
 Being asked a question they answered last week teaches an operator to stop
 reading.

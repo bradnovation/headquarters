@@ -41,6 +41,11 @@ end:
 
 ## §14. The context ceiling
 
+**Parking costs nothing you wrote down.** The next session asks the record for what it
+needs (`skill:recall`) and does not reload what this one carried. A session kept alive
+so as not to forget is the habit this section exists to end. `hooks/context-guard.py`
+says so out loud at the line below, and after an idle gap.
+
 **No seat runs above 200K tokens of context.** Compact or park at about 150K, and
 before any idle stretch expected to run past 45 minutes - whichever comes first. The
 number is not a token-counting exercise for its own sake: it is the point past which

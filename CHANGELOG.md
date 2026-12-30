@@ -7,6 +7,28 @@ itself, in Keep a Changelog form, newest release first.*
 
 ---
 
+## [Unreleased]
+
+### Added
+
+- `scripts/memory/`: ask the record a question and get the words, the file, the line
+  and the date, from the current files and every committed version of them. A replaced
+  ruling is labelled, an example block is never presented as a real ruling, and
+  `--asof` answers for a past date. The files remain the record.
+- `skill:recall` and the `archivist` helper: look a thing up without loading the
+  ledger it sits in.
+- `hooks/context-guard.py`: one line to the session when it passes the park line,
+  comes back after an idle gap with a large context, or opened heavy because of
+  connectors and skills. It never blocks.
+- `scripts/memory/measure.py`: finished work per week and what carrying text cost, and
+  how many questions reached the operator that were already settled.
+
+### Changed
+
+- `session-open`: the five reads can be taken as one small page (`memory.py open`).
+- `asking-the-operator`: a question is checked against the live rulings before it is sent.
+- `session-park`: says plainly that parking loses nothing that was written down.
+
 ## [0.4.0] - 2026-12-22
 
 ### Added

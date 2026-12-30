@@ -51,6 +51,13 @@ enough to orient on.
 
 ## 4. Step two - read the volatile slice
 
+**Shortest way:** `python3 scripts/memory/memory.py open` prints the five reads below in
+one small page: the top handoff entry, the titles of the live rulings, the open
+blocks and the operator's corrections. Read it, and leave the files closed. A ruling
+you need in full is one question away (`skill:recall`), and so is everything else.
+Loading a ledger "to be safe" is what makes a session heavy: it is paid for again on
+every later turn. Where the script cannot run, do the reads by hand.
+
 Five reads, run together, none of them a write:
 
 1. **`HANDOFF.md`, topmost entry only.** Where the last session set the work

@@ -1,4 +1,4 @@
-# scripts/ - check-invariants.sh, usage-meter-tally.py, doctrine-diff.sh, token-audit/, model-pin-fixture/, board/
+# scripts/ - check-invariants.sh, usage-meter-tally.py, doctrine-diff.sh, token-audit/, model-pin-fixture/, board/, memory/
 <!-- file-class: DOCTRINE -->
 
 *This directory holds mechanical tooling that supports the constitution
@@ -303,3 +303,11 @@ python3 scripts/board/render.py
   file; a session fills that file from the registers.
 - Vouches for the page. Its patterns catch the obvious slip, and a sentence that
   gives away a contract term in words will pass them.
+
+# memory/
+
+`memory/` answers questions from this repository and every committed version of it,
+with the file, the line and the date, or says nothing matches. Read-only apart from
+its own index in `.memory/` (gitignored); no network; never reads `vault/`; runs git
+on this repository only. `memory/README.md` has the commands, what the tool cannot
+tell, and the before/after measurement.

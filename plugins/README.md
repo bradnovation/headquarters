@@ -18,8 +18,10 @@ Currently shipped:
 
 - **`headquarters-core`** - this template's own operating doctrine, packaged
   as a plugin: invoke-loaded skills, a `worker` subagent for delegated
-  building-tier work, and a PreToolUse hook that asks before a session fans
-  out past its subagent cap. `CLAUDE.md`'s router names the skill for each
+  building-tier work, an `archivist` subagent that looks one thing up in the
+  record and returns three lines, a PreToolUse hook that asks before a session
+  fans out past its subagent cap, and a UserPromptSubmit hook that says when a
+  session has grown past the park line. `CLAUDE.md`'s router names the skill for each
   kind of work.
 
 ## Enabling a plugin from this repo
