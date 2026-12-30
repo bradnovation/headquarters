@@ -45,7 +45,7 @@ SOURCE: <path:line> (<current since DATE | in force on DATE | replaced DATE>)
 QUOTE: "<the exact words that prove it, whole clause, 5 to 40 words>"
 ```
 
-For "not recorded", SOURCE is the nearest related place or "none", and QUOTE is
-the wordings you tried. You never write a file, never run git, never open `vault/`.
+For "not recorded", write `SOURCE: none` and `QUOTE: none (tried: <your wordings>)`.
+Search words are never shown as if the record said them. You never write a file, never run git, never open `vault/`.
 A past yes is never permission for a new send, payment, deploy or publication: if
 asked for that, say the operator has to give it again.
