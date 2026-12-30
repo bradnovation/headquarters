@@ -371,7 +371,7 @@ def pair(gone, born):
 HIST = re.compile(r"\b(used to|previous\w*|before|earlier|former\w*|old|original\w*|chang\w+|history|was|were|first|when did|since when|until)\b", re.I)
 EXQ = re.compile(r"\b(example|sample|worked|fictional|demo|template|skeleton)\b", re.I)
 
-SECT = 0.5   # chosen on the open practice set, never on a sealed one
+SECT = 0.25   # chosen on the open practice set, never on a sealed one
 def score(get, meta, rowof, queries, asof=None, k=8):
     """BM25 with weighted synonyms, one ranking per phrasing, fused. Ported line for line to the page's engine.js."""
     N, avg = float(meta["n"]), float(meta["avg"])
@@ -411,14 +411,14 @@ def score(get, meta, rowof, queries, asof=None, k=8):
             if asof:
                 if p["bdate"] > asof or (p["ddate"] and p["ddate"] <= asof): continue
             cov = sum(idfs[w] * v for w, v in hit[n].items()) / full
-            s *= 0.4 + cov + SECT * scov(p["path"] + "\0" + p["trail"])
+            s *= 1 + 0.5 * cov + SECT * scov(p["path"] + "\0" + p["trail"])
             if p["died"] and not asof: s *= 0.8 if hist else 0.45
             if p["flag"] == "example" and not exq: s *= 0.6
             if p["flag"] == "superseded": s *= 0.8 if hist else 0.45
             if p["kind"] == "ruling" and p["flag"] in ("live", "amended"): s *= 1.35
             ranked.append((s, n, cov))
         ranked.sort(key=lambda x: (-x[0], x[1]))
-        for r, (s, n, cov) in enumerate(ranked[:60]):
+        for r, (s, n, cov) in enumerate(ranked[:max(60, k)]):
             fused[n] = fused.get(n, 0) + 1.0 / (8 + r) + 0.02 * s / (ranked[0][0] or 1)
             cover[n] = max(cover.get(n, 0), cov)
     order = sorted(fused, key=lambda n: (-fused[n], n))

@@ -53,7 +53,7 @@ const HQ = (() => {
       const ranked = [];
       for (let [n, s] of acc) {
         const p = R[n]; if (asof && (p.bdate > asof || (p.ddate && p.ddate <= asof))) continue;
-        const cov = sum(hit.get(n)); s *= .4 + cov + SECT * sum(sect.get(p.path + "\0" + p.trail) || {});
+        const cov = sum(hit.get(n)); s *= 1 + .5 * cov + SECT * sum(sect.get(p.path + "\0" + p.trail) || {});
         if (p.died && !asof) s *= hist ? .8 : .45;
         if (p.flag === "example" && !exq) s *= .6;
         if (p.flag === "superseded") s *= hist ? .8 : .45;
@@ -61,7 +61,7 @@ const HQ = (() => {
         ranked.push([s, n, cov]);
       }
       ranked.sort((a, b) => b[0] - a[0] || a[1] - b[1]);
-      ranked.slice(0, 60).forEach(([s, n, cov], r) => {
+      ranked.slice(0, Math.max(60, k)).forEach(([s, n, cov], r) => {
         fused.set(n, (fused.get(n) || 0) + 1 / (8 + r) + .02 * s / (ranked[0][0] || 1));
         cover.set(n, Math.max(cover.get(n) || 0, cov));
       });
